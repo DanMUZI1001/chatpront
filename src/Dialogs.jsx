@@ -1,0 +1,62 @@
+import { useEffect, useState } from 'react';
+import { request } from './api.js';
+
+function RoomForm({ onCreate }) {
+  return <><h2>새 방 만들기</h2><p>대화 주제를 간단히 적어 주세요.</p><form onSubmit={async event => { event.preventDefault(); const data = new FormData(event.currentTarget); await onCreate({ title: data.get('title'), description: data.get('description') }); }}><label>방 이름<input name="title" minLength="2" maxLength="40" required placeholder="예: 오늘의 자유 대화" /></label><label>설명<input name="description" maxLength="120" placeholder="어떤 이야기를 나누나요?" /></label><button className="primary">방 만들기</button></form></>;
+}
+
+function PollForm({ onCreate }) {
+  return <><h2>익명 투표 만들기</h2><p>투표한 사람의 이름은 표시되지 않습니다.</p><form onSubmit={async event => { event.preventDefault(); const data = new FormData(event.currentTarget); await onCreate({ question: data.get('question'), options: String(data.get('options')).split('\n'), hours: Number(data.get('hours')) }); }}><label>질문<input name="question" maxLength="120" required placeholder="무엇을 정할까요?" /></label><label>선택지 <small>(한 줄에 하나, 2~6개)</small><textarea name="options" required placeholder={'첫 번째 선택지\n두 번째 선택지'} /></label><label>마감까지 시간<input name="hours" type="number" min="1" max="168" defaultValue="24" /></label><button className="primary">투표 만들기</button></form></>;
+}
+
+function Profile({ user, notify, onRename }) {
+  const [blocks, setBlocks] = useState([]);
+  useEffect(() => { request('/blocks').then(data => setBlocks(data.blocks)).catch(error => notify(error.message)); }, []);
+
+  async function unblock(id) {
+    try { await onRename.unblock(id); setBlocks(current => current.filter(block => block.id !== id)); notify('차단을 해제했습니다.'); }
+    catch (error) { notify(error.message); }
+  }
+
+  return <><h2>내 프로필</h2><p>Lv. {user.level} · 대화 {user.messages}회 · 닉네임 변경권 {user.renameTokens}장</p><form onSubmit={async event => { event.preventDefault(); await onRename.rename(new FormData(event.currentTarget).get('nickname')); }}><label>새 닉네임<input name="nickname" minLength="2" maxLength="20" placeholder="새 닉네임" disabled={!user.renameTokens} required /></label><button className="primary" disabled={!user.renameTokens}>변경권 사용하기</button></form><h3>차단 목록</h3><div>{blocks.length ? blocks.map(block => <div className="row" key={block.id}><span>{block.nickname}</span><button className="secondary" onClick={() => unblock(block.id)}>차단 해제</button></div>) : <p>차단한 사람이 없습니다.</p>}</div></>;
+}
+
+function Admin({ notify, onAdmin }) {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => { request('/admin/users').then(data => setUsers(data.users)).catch(error => notify(error.message)).finally(() => setLoading(false)); }, []);
+
+  async function action(id, kind) {
+    if (!window.confirm(kind === 'delete' ? '계정을 삭제하시겠습니까?' : '이 계정의 채팅을 영구 금지하시겠습니까?')) return;
+    if (await onAdmin(id, kind)) {
+      const data = await request('/admin/users');
+      setUsers(data.users);
+    }
+  }
+
+  return <><h2>관리자 화면</h2><p>신고 횟수는 서로 다른 신고자의 수입니다.</p>{loading ? <p>목록을 불러오는 중...</p> : <div>{users.map(target => <div className="row" key={target.id}><span><strong>{target.nickname}</strong><br /><small>{target.email} · 신고 {target.reports}회 · {target.banned ? '영구 금지' : '활성'}</small></span>{target.role !== 'admin' && <span><button className="secondary" disabled={!!target.banned} onClick={() => action(target.id, 'ban')}>영구 금지</button> <button className="secondary danger" onClick={() => action(target.id, 'delete')}>삭제</button></span>}</div>)}</div>}</>;
+}
+
+function People({ people, user, onReport, onBlock }) {
+  const [selected, setSelected] = useState(null);
+  return <><h2>참여자</h2><p>이 방에 있는 사람을 신고하거나 차단할 수 있습니다.</p><div>{people.map(person => <button key={person.id} className="person" onClick={() => person.id !== user.id && setSelected(person)}><span className="avatar">{person.nickname.slice(0, 1)}</span><span>{person.nickname} <small>Lv.{person.level}</small>{person.id === user.id ? ' · 나' : ''}</span></button>)}</div>{selected && <div className="person-actions"><p>{selected.nickname} 님</p><button className="secondary" onClick={() => onReport(selected.id)}>신고하기</button> <button className="secondary" onClick={() => onBlock(selected.id)}>차단하기</button></div>}</>;
+}
+
+function Account({ user, onProfile, onAdmin, onLogout }) {
+  return <><h2>내 계정</h2><p>{user.nickname} · Lv. {user.level}</p><button className="secondary full" onClick={onProfile}>프로필과 차단 목록</button>{user.role === 'admin' && <button className="secondary full" onClick={onAdmin}>관리자 화면</button>}<button className="secondary full" onClick={onLogout}>로그아웃</button></>;
+}
+
+function Content({ type, ...props }) {
+  if (type === 'room') return <RoomForm onCreate={props.onRoom} />;
+  if (type === 'poll') return <PollForm onCreate={props.onPoll} />;
+  if (type === 'profile') return <Profile user={props.user} notify={props.notify} onRename={props.profileActions} />;
+  if (type === 'admin') return <Admin notify={props.notify} onAdmin={props.onAdminAction} />;
+  if (type === 'people') return <People people={props.people} user={props.user} onReport={props.onReport} onBlock={props.onBlock} />;
+  if (type === 'account') return <Account user={props.user} onProfile={() => props.setModal('profile')} onAdmin={() => props.setModal('admin')} onLogout={props.onLogout} />;
+  return null;
+}
+
+export default function Dialogs({ type, onClose, ...props }) {
+  if (!type) return null;
+  return <div className="modal-backdrop" onMouseDown={event => event.target === event.currentTarget && onClose()}><div className="modal" role="dialog" aria-modal="true"><button className="modal-close" aria-label="닫기" onClick={onClose}>×</button><Content key={type} type={type} {...props} /></div></div>;
+}
