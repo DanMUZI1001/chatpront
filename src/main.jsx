@@ -19,24 +19,45 @@ function App() {
   const [toast, setToast] = useState('');
   const toastTimer = useRef(null);
   const localChange = useRef(0);
+  const roomListChange = useRef(0);
 
   const notify = useCallback(message => {
     setToast(message);
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(''), 3500);
   }, []);
-  const refreshRooms = useCallback(async () => { const data = await request('/rooms'); setRooms(data.rooms); }, []);
+  const refreshRooms = useCallback(async (options = {}) => { const version = roomListChange.current; const data = await request('/rooms', options); if (version === roomListChange.current) setRooms(data.rooms); return data; }, []);
   const refreshRoom = useCallback(async id => { const data = await request(`/rooms/${id}/state`); setRoomState(data); }, []);
 
   useEffect(() => {
     request('/me').then(data => setUser(data.user)).catch(error => notify(error.message)).finally(() => setLoading(false));
     return () => clearTimeout(toastTimer.current);
   }, [notify]);
-  useEffect(() => { if (user) refreshRooms().catch(error => notify(error.message)); }, [user?.id, refreshRooms, notify]);
   useEffect(() => {
     if (!user) return;
-    const timer = setInterval(() => refreshRooms().catch(error => notify(error.message)), 12000);
-    return () => clearInterval(timer);
+    let active = true;
+    const controller = new AbortController();
+    async function listen() {
+      while (active) {
+        try {
+          let data = await refreshRooms({ signal: controller.signal });
+          let revision = data.revision;
+          while (active) {
+            const change = await request(`/rooms/changes?since=${revision}`, { signal: controller.signal });
+            if (!active) return;
+            if (change.revision !== revision) {
+              data = await refreshRooms({ signal: controller.signal });
+              revision = data.revision;
+            }
+          }
+        } catch (error) {
+          if (!active) return;
+          await new Promise(resolve => setTimeout(resolve, 1500));
+        }
+      }
+    }
+    listen();
+    return () => { active = false; controller.abort(); };
   }, [user?.id, refreshRooms, notify]);
   useEffect(() => {
     if (!roomId || roomState?.room.id !== roomId) return;
@@ -161,7 +182,13 @@ function App() {
   }
 
   async function createRoom(data) {
-    try { const result = await post('/rooms', data); setModal(null); await join(result.id); }
+    try {
+      const result = await post('/rooms', data);
+      roomListChange.current++;
+      setRooms(current => [{ id: result.id, title: data.title.trim(), description: data.description.trim(), ownerId: user.id, owner: user.nickname, maxMembers: data.maxMembers, members: 0, isFull: 0 }, ...current.filter(room => room.id !== result.id)]);
+      setModal(null);
+      await join(result.id);
+    }
     catch (error) { notify(error.message); }
   }
 
