@@ -64,6 +64,22 @@ function App() {
     await refreshRooms().catch(() => {});
   }
 
+  async function deleteRoom() {
+    if (!roomId || roomState?.room.ownerId !== user.id) return;
+    if (!window.confirm(`“${roomState.room.title}” 방을 삭제할까요? 이 방의 채팅과 투표도 함께 삭제되며 되돌릴 수 없습니다.`)) return;
+    try {
+      const deletedId = roomId;
+      await request(`/rooms/${deletedId}`, { method: 'DELETE' });
+      setRoomId(null);
+      setRoomState(null);
+      setRooms(current => current.filter(room => room.id !== deletedId));
+      setModal(null);
+      setSelectedPollId(null);
+      await refreshRooms().catch(() => {});
+      notify('방을 삭제했습니다.');
+    } catch (error) { notify(error.message); }
+  }
+
   async function submitMessage(body) {
     try {
       const result = await post(`/rooms/${roomId}/messages`, { body });
@@ -138,7 +154,7 @@ function App() {
 
   return <div className={`shell ${user ? 'chat-shell' : ''}`} onClick={() => context && setContext(null)}>
     <header className="topbar"><div className="brand"><span className="brand-mark" aria-hidden="true">✦</span><span>여백</span><span className="brand-sub">QUIETROOM</span></div>{user && <button className="top-user" aria-label="계정 메뉴" onClick={() => setModal('account')}>{user.nickname} · Lv. {user.level}</button>}</header>
-    {loading ? <main className="empty-room loading-screen">여백을 여는 중...</main> : user ? <Chat rooms={rooms} roomId={roomId} roomState={roomState} user={user} onJoin={join} onNewRoom={() => setModal('room')} onProfile={() => setModal('profile')} onAdmin={() => setModal('admin')} onLogout={logout} onLeave={() => leave()} onNewPoll={() => setModal('poll')} onPeople={() => setModal('people')} onMessage={submitMessage} onOpenPoll={id => { setSelectedPollId(id); setModal('vote'); }} onContextMenu={showContext} /> : <Auth onAuthenticated={setUser} notify={notify} />}
+    {loading ? <main className="empty-room loading-screen">여백을 여는 중...</main> : user ? <Chat rooms={rooms} roomId={roomId} roomState={roomState} user={user} onJoin={join} onNewRoom={() => setModal('room')} onProfile={() => setModal('profile')} onAdmin={() => setModal('admin')} onLogout={logout} onLeave={() => leave()} onDeleteRoom={deleteRoom} onNewPoll={() => setModal('poll')} onPeople={() => setModal('people')} onMessage={submitMessage} onOpenPoll={id => { setSelectedPollId(id); setModal('vote'); }} onContextMenu={showContext} /> : <Auth onAuthenticated={setUser} notify={notify} />}
     {user && <Dialogs type={modal} onClose={() => setModal(null)} setModal={setModal} user={user} people={roomState?.people || []} poll={roomState?.polls.find(poll => poll.id === selectedPollId)} onVote={vote} onCancelVote={cancelVote} notify={notify} onRoom={createRoom} onPoll={createPoll} onAvatarUpload={uploadAvatar} onAvatarDelete={deleteAvatar} profileActions={{ rename, unblock: id => post('/unblock', { targetId: id }) }} onAdminAction={adminAction} onReport={report} onBlock={block} onLogout={logout} />}
     {context && <div className="context-menu" style={{ left: context.x, top: context.y }} onClick={event => event.stopPropagation()}><button onClick={() => report(context.person.id)}>신고하기</button><button onClick={() => block(context.person.id)}>차단하기</button></div>}
     {toast && <div className="toast" role="status">{toast}</div>}

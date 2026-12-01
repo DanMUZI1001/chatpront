@@ -192,6 +192,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .room-summary-info span { color: #aebbb6; }
 .room-collapse-button { border-color: #665c49; color: var(--gold-light); background: #2a3534; }
 .room-collapse-button:hover { border-color: var(--gold); background: #38413c; }
+.room-delete-button { color: #f1c9c7; border-color: #82484a; background: #3d2a2d; }
+.room-delete-button:hover { color: #fff0ed; border-color: #b66e70; background: #563238; }
 .poll-strip { border-bottom-color: #48504b; background: #19262a; }
 .poll-card { border-color: #796247; color: var(--paper); background: #283432; }
 .poll-card:hover { border-color: var(--gold); background: #35413b; }
