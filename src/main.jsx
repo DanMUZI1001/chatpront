@@ -33,10 +33,15 @@ function App() {
   }, [notify]);
   useEffect(() => { if (user) refreshRooms().catch(error => notify(error.message)); }, [user?.id, refreshRooms, notify]);
   useEffect(() => {
+    if (!user || roomId) return;
+    const timer = setInterval(() => refreshRooms().catch(error => notify(error.message)), 12000);
+    return () => clearInterval(timer);
+  }, [user?.id, roomId, refreshRooms, notify]);
+  useEffect(() => {
     if (!roomId) return;
     const timer = setInterval(async () => {
       try { await refreshRoom(roomId); await refreshRooms(); }
-      catch (error) { notify(error.message); setRoomId(null); setRoomState(null); }
+      catch (error) { notify(error.message); setRoomId(null); setRoomState(null); await refreshRooms().catch(() => {}); }
     }, 12000);
     return () => clearInterval(timer);
   }, [roomId, refreshRoom, refreshRooms, notify]);

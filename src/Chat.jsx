@@ -9,10 +9,11 @@ function LevelCard({ user }) {
 }
 
 function Sidebar({ rooms, roomId, user, onJoin, onNewRoom, onProfile, onAdmin, onLogout }) {
+  const ownedRooms = rooms.filter(room => room.ownerId === user.id);
   return <aside className="sidebar">
-    <div className="sidebar-head"><div className="eyebrow">공간 둘러보기</div><h1>대화방 <span>{rooms.length}</span></h1><button className="primary" onClick={onNewRoom}>＋ 방 만들기</button></div>
+    <div className="sidebar-head"><div className="eyebrow">내가 만든 공간</div><h1>내 대화방 <span>{ownedRooms.length}</span></h1><button className="primary" onClick={onNewRoom}>＋ 방 만들기</button></div>
     <div className="room-list">
-      {rooms.length ? rooms.map(room => <button key={room.id} className={`room-item ${roomId === room.id ? 'active' : ''}`} onClick={() => onJoin(room.id)}><strong>{room.title}</strong><small>{room.members}명 참여 · {room.description || '새로운 대화방'}</small></button>) : <p className="room-empty">아직 방이 없습니다. 첫 방을 만들어 주세요.</p>}
+      {ownedRooms.length ? ownedRooms.map(room => <button key={room.id} className={`room-item ${roomId === room.id ? 'active' : ''}`} onClick={() => onJoin(room.id)}><strong>{room.title}</strong><small>{room.members}명 참여 · {room.description || '새로운 대화방'}</small></button>) : <p className="room-empty">내가 만든 방이 없습니다.</p>}
     </div>
     <div className="sidebar-foot"><LevelCard user={user} /><button className="text-button" onClick={onProfile}>내 프로필 · 차단 목록</button>{user.role === 'admin' && <button className="text-button" onClick={onAdmin}>관리자 화면</button>}<button className="text-button" onClick={onLogout}>로그아웃</button></div>
   </aside>;
@@ -27,7 +28,7 @@ function Polls({ polls, onOpenPoll }) {
   </div>;
 }
 
-function Conversation({ roomId, roomState, user, onLeave, onDeleteRoom, onNewPoll, onPeople, onMessage, onOpenPoll }) {
+function Conversation({ rooms, roomId, roomState, user, onJoin, onLeave, onDeleteRoom, onNewPoll, onPeople, onMessage, onOpenPoll }) {
   const [draft, setDraft] = useState('');
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
   const messagesRef = useRef(null);
@@ -41,7 +42,15 @@ function Conversation({ roomId, roomState, user, onLeave, onDeleteRoom, onNewPol
     if (await onMessage(value)) setDraft('');
   }
 
-  if (!roomId) return <section className="conversation"><div className="empty-room"><div className="empty-orbit">✦</div><h2>대화할 방을 골라 주세요</h2><p>새로운 방을 만들거나 목록에서 참가할 수 있습니다.</p></div></section>;
+  if (!roomId) {
+    const otherRooms = rooms.filter(room => room.ownerId !== user.id);
+    return <section className="conversation"><div className="room-browser">
+      <div className="room-browser-heading"><span className="eyebrow">공간 둘러보기</span><h2>대화할 방을 골라 주세요</h2><p>다른 사람이 만든 방에 참가해 대화를 시작하세요.</p></div>
+      <div className="room-browser-list"><div className="room-browser-label">참가할 수 있는 방 <span>{otherRooms.length}</span></div>
+        {otherRooms.length ? <div className="room-browser-grid">{otherRooms.map(room => <button key={room.id} className="room-browser-card" onClick={() => onJoin(room.id)}><span className="room-browser-symbol" aria-hidden="true">✦</span><span className="room-browser-copy"><strong>{room.title}</strong><small>{room.description || '새로운 대화방'}</small><span>{room.owner} · {room.members}명 참여</span></span><span className="room-browser-arrow" aria-hidden="true">↗</span></button>)}</div> : <div className="room-browser-empty"><span aria-hidden="true">✦</span><p>아직 다른 사람이 만든 방이 없습니다.</p></div>}
+      </div>
+    </div></section>;
+  }
   return <section className="conversation"><div className="room-view">
     {headerCollapsed ? <div className="room-summary"><div className="room-summary-info"><strong>{roomState?.room.title || '방을 여는 중...'}</strong>{!!roomState?.polls?.length && <span>투표 {roomState.polls.length}</span>}</div><button className="room-collapse-button" type="button" aria-expanded="false" onClick={() => setHeaderCollapsed(false)}>⌄ <span>펼치기</span></button></div> : <div className="room-top"><div className="room-head"><div><span className="eyebrow">지금의 대화</span><h2>{roomState?.room.title || '방을 여는 중...'}</h2><p>{roomState?.room.description || '닉네임으로 편하게 대화해 보세요.'}</p></div><div className="room-actions"><button className="secondary" onClick={onNewPoll}>＋ 익명 투표</button><button id="show-people" className="secondary" onClick={onPeople}>참여자</button><button className="secondary" onClick={onLeave}>나가기</button>{roomState?.room.ownerId === user.id && <button className="secondary room-delete-button" onClick={onDeleteRoom}>방 삭제</button>}<button className="room-collapse-button" type="button" aria-expanded="true" onClick={() => setHeaderCollapsed(true)}>⌃ <span>접기</span></button></div></div><Polls polls={roomState?.polls || []} onOpenPoll={onOpenPoll} /></div>}
     <div className="messages" ref={messagesRef}>{roomState?.messages?.length ? roomState.messages.map(message => <div key={message.id} className={`message ${message.userId === user.id ? 'mine' : ''}`}><Avatar id={message.userId} nickname={message.nickname} avatarUpdatedAt={message.avatarUpdatedAt} /><div className="message-main"><div className="message-meta"><strong>{message.nickname}</strong>{new Date(message.createdAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</div><div className="bubble">{message.body}</div></div></div>) : <p className="messages-empty">첫 메시지를 보내 보세요.</p>}</div>
