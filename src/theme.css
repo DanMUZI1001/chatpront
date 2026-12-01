@@ -275,6 +275,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   box-shadow: 0 30px 90px #000b, inset 0 0 0 5px #c8aa6b09;
 }
 .modal p { color: #b9c7bd; }
+.modal .room-unlimited-option { display: flex; align-items: center; gap: 9px; margin-top: 4px; font-weight: 500; cursor: pointer; }
+.modal .room-unlimited-option input { width: 18px; height: 18px; margin: 0; accent-color: var(--gold); }
 .modal-close { color: #d2bb92; }
 .modal-close:hover { color: #fff0ce; }
 .modal .row { border-bottom-color: #46514e; }

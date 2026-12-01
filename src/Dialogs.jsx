@@ -3,7 +3,8 @@ import { request } from './api.js';
 import Avatar from './Avatar.jsx';
 
 function RoomForm({ onCreate }) {
-  return <><h2>새 방 만들기</h2><p>대화 주제와 들어올 수 있는 인원을 정해 주세요.</p><form onSubmit={async event => { event.preventDefault(); const data = new FormData(event.currentTarget); await onCreate({ title: data.get('title'), description: data.get('description'), maxMembers: Number(data.get('maxMembers')) }); }}><label>방 이름<input name="title" minLength="2" maxLength="40" required placeholder="예: 오늘의 자유 대화" /></label><label>설명<input name="description" maxLength="120" placeholder="어떤 이야기를 나누나요?" /></label><label>최대 인원 <small>(방장 포함, 2~100명)</small><input name="maxMembers" type="number" min="2" max="100" step="1" defaultValue="10" required /></label><button className="primary">방 만들기</button></form></>;
+  const [unlimited, setUnlimited] = useState(false);
+  return <><h2>새 방 만들기</h2><p>대화 주제와 들어올 수 있는 인원을 정해 주세요.</p><form onSubmit={async event => { event.preventDefault(); const data = new FormData(event.currentTarget); await onCreate({ title: data.get('title'), description: data.get('description'), maxMembers: unlimited ? 0 : Number(data.get('maxMembers')) }); }}><label>방 이름<input name="title" minLength="2" maxLength="40" required placeholder="예: 오늘의 자유 대화" /></label><label>설명<input name="description" maxLength="120" placeholder="어떤 이야기를 나누나요?" /></label><label>최대 인원 <small>(방장 포함, 2~100명)</small><input name="maxMembers" type="number" min="2" max="100" step="1" defaultValue="10" required={!unlimited} disabled={unlimited} /></label><label className="room-unlimited-option"><input type="checkbox" checked={unlimited} onChange={event => setUnlimited(event.target.checked)} />인원 제한 없음</label><button className="primary">방 만들기</button></form></>;
 }
 
 function PollForm({ onCreate }) {
