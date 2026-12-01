@@ -110,6 +110,16 @@ function App() {
     catch (error) { notify(error.message); }
   }
 
+  async function uploadAvatar(image) {
+    try { await post('/avatar', { image }); setUser((await request('/me')).user); if (roomId) await refreshRoom(roomId); notify('프로필 사진을 저장했습니다.'); return true; }
+    catch (error) { notify(error.message); return false; }
+  }
+
+  async function deleteAvatar() {
+    try { await request('/avatar', { method: 'DELETE' }); setUser((await request('/me')).user); if (roomId) await refreshRoom(roomId); notify('프로필 사진을 삭제했습니다.'); return true; }
+    catch (error) { notify(error.message); return false; }
+  }
+
   async function adminAction(id, kind) {
     try { await post(`/admin/users/${id}/${kind}`); notify(kind === 'delete' ? '계정을 삭제했습니다.' : '채팅을 영구 금지했습니다.'); return true; }
     catch (error) { notify(error.message); return false; }
@@ -129,7 +139,7 @@ function App() {
   return <div className={`shell ${user ? 'chat-shell' : ''}`} onClick={() => context && setContext(null)}>
     <header className="topbar"><div className="brand"><span className="brand-mark" aria-hidden="true">✦</span><span>여백</span><span className="brand-sub">QUIETROOM</span></div>{user && <button className="top-user" aria-label="계정 메뉴" onClick={() => setModal('account')}>{user.nickname} · Lv. {user.level}</button>}</header>
     {loading ? <main className="empty-room loading-screen">여백을 여는 중...</main> : user ? <Chat rooms={rooms} roomId={roomId} roomState={roomState} user={user} onJoin={join} onNewRoom={() => setModal('room')} onProfile={() => setModal('profile')} onAdmin={() => setModal('admin')} onLogout={logout} onLeave={() => leave()} onNewPoll={() => setModal('poll')} onPeople={() => setModal('people')} onMessage={submitMessage} onOpenPoll={id => { setSelectedPollId(id); setModal('vote'); }} onContextMenu={showContext} /> : <Auth onAuthenticated={setUser} notify={notify} />}
-    {user && <Dialogs type={modal} onClose={() => setModal(null)} setModal={setModal} user={user} people={roomState?.people || []} poll={roomState?.polls.find(poll => poll.id === selectedPollId)} onVote={vote} onCancelVote={cancelVote} notify={notify} onRoom={createRoom} onPoll={createPoll} profileActions={{ rename, unblock: id => post('/unblock', { targetId: id }) }} onAdminAction={adminAction} onReport={report} onBlock={block} onLogout={logout} />}
+    {user && <Dialogs type={modal} onClose={() => setModal(null)} setModal={setModal} user={user} people={roomState?.people || []} poll={roomState?.polls.find(poll => poll.id === selectedPollId)} onVote={vote} onCancelVote={cancelVote} notify={notify} onRoom={createRoom} onPoll={createPoll} onAvatarUpload={uploadAvatar} onAvatarDelete={deleteAvatar} profileActions={{ rename, unblock: id => post('/unblock', { targetId: id }) }} onAdminAction={adminAction} onReport={report} onBlock={block} onLogout={logout} />}
     {context && <div className="context-menu" style={{ left: context.x, top: context.y }} onClick={event => event.stopPropagation()}><button onClick={() => report(context.person.id)}>신고하기</button><button onClick={() => block(context.person.id)}>차단하기</button></div>}
     {toast && <div className="toast" role="status">{toast}</div>}
   </div>;

@@ -201,6 +201,22 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .messages { scrollbar-color: #72664f #121e22; }
 .messages-empty { color: #aebbb6; }
 .avatar { border: 1px solid #79684d; border-radius: 50%; color: var(--gold-light); background: #34403c; }
+.avatar { overflow: hidden; }
+.avatar img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.level-identity, .account-identity { display: flex; align-items: center; gap: 9px; }
+.level-identity .avatar { width: 31px; height: 31px; font-size: 13px; }
+.account-identity .avatar { width: 42px; height: 42px; }
+.account-identity p { margin: 0; }
+.avatar-editor { display: flex; align-items: center; gap: 16px; padding: 16px; margin: 16px 0; border: 1px solid #665c49; border-radius: 7px; background: #1b292d; }
+.avatar-editor>div { min-width: 0; }
+.avatar-editor strong { color: var(--gold-light); }
+.avatar-editor p { margin: 5px 0 11px; font-size: 12px; }
+.avatar-large { width: 74px; height: 74px; font-size: 27px; }
+.modal .avatar-file-label { position: relative; display: inline-block; margin: 0 12px 0 0; padding: 8px 12px; border: 1px solid #8b7753; border-radius: 6px; color: var(--gold-light); background: #2a3534; font-size: 12px; cursor: pointer; }
+.modal .avatar-file-label:hover { border-color: var(--gold); }
+.modal .avatar-file-label:focus-within { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+.modal .avatar-file-label input { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; opacity: 0; }
+.avatar-editor .text-button { font-size: 12px; }
 .message-meta { color: #a4b3ae; }
 .message-meta strong { color: var(--gold-light); }
 .bubble {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { request } from './api.js';
+import Avatar from './Avatar.jsx';
 
 function RoomForm({ onCreate }) {
   return <><h2>새 방 만들기</h2><p>대화 주제를 간단히 적어 주세요.</p><form onSubmit={async event => { event.preventDefault(); const data = new FormData(event.currentTarget); await onCreate({ title: data.get('title'), description: data.get('description') }); }}><label>방 이름<input name="title" minLength="2" maxLength="40" required placeholder="예: 오늘의 자유 대화" /></label><label>설명<input name="description" maxLength="120" placeholder="어떤 이야기를 나누나요?" /></label><button className="primary">방 만들기</button></form></>;
@@ -30,16 +31,41 @@ function PollVote({ poll, onVote, onCancelVote }) {
   </div>;
 }
 
-function Profile({ user, notify, onRename }) {
+function Profile({ user, notify, onRename, onAvatarUpload, onAvatarDelete }) {
   const [blocks, setBlocks] = useState([]);
+  const [photoBusy, setPhotoBusy] = useState(false);
   useEffect(() => { request('/blocks').then(data => setBlocks(data.blocks)).catch(error => notify(error.message)); }, []);
+
+  async function uploadPhoto(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setPhotoBusy(true);
+    try {
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) throw new Error('PNG, JPG 또는 WebP 사진을 선택해 주세요.');
+      if (file.size > 8 * 1024 * 1024) throw new Error('8MB 이하의 사진을 선택해 주세요.');
+      const image = await createImageBitmap(file);
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 160;
+      try {
+        if (image.width * image.height > 40000000) throw new Error('사진 크기가 너무 큽니다.');
+        const side = Math.min(image.width, image.height);
+        canvas.getContext('2d').drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 160, 160);
+      } finally { image.close(); }
+      let encoded = canvas.toDataURL('image/webp', 0.82);
+      if (encoded.length > 106000) encoded = canvas.toDataURL('image/jpeg', 0.72);
+      if (encoded.length > 106000) throw new Error('사진을 더 작게 줄여 다시 시도해 주세요.');
+      await onAvatarUpload(encoded);
+    } catch (error) { notify(error.message); }
+    finally { setPhotoBusy(false); }
+  }
 
   async function unblock(id) {
     try { await onRename.unblock(id); setBlocks(current => current.filter(block => block.id !== id)); notify('차단을 해제했습니다.'); }
     catch (error) { notify(error.message); }
   }
 
-  return <><h2>내 프로필</h2><p>Lv. {user.level} · 대화 {user.messages}회 · 닉네임 변경권 {user.renameTokens}장</p><form onSubmit={async event => { event.preventDefault(); await onRename.rename(new FormData(event.currentTarget).get('nickname')); }}><label>새 닉네임<input name="nickname" minLength="2" maxLength="20" placeholder="새 닉네임" disabled={!user.renameTokens} required /></label><button className="primary" disabled={!user.renameTokens}>변경권 사용하기</button></form><h3>차단 목록</h3><div>{blocks.length ? blocks.map(block => <div className="row" key={block.id}><span>{block.nickname}</span><button className="secondary" onClick={() => unblock(block.id)}>차단 해제</button></div>) : <p>차단한 사람이 없습니다.</p>}</div></>;
+  return <><h2>내 프로필</h2><p>Lv. {user.level} · 대화 {user.messages}회 · 닉네임 변경권 {user.renameTokens}장</p><div className="avatar-editor"><Avatar id={user.id} nickname={user.nickname} avatarUpdatedAt={user.avatarUpdatedAt} className="avatar-large" /><div><strong>프로필 사진</strong><p>같은 방의 사람들에게 표시됩니다. 얼굴 사진 대신 그림도 사용할 수 있어요.</p><label className="avatar-file-label">{photoBusy ? '사진 처리 중...' : '사진 선택'}<input type="file" accept="image/png,image/jpeg,image/webp" disabled={photoBusy} onChange={uploadPhoto} /></label>{!!user.avatarUpdatedAt && <button type="button" className="text-button" disabled={photoBusy} onClick={onAvatarDelete}>사진 삭제</button>}</div></div><form onSubmit={async event => { event.preventDefault(); await onRename.rename(new FormData(event.currentTarget).get('nickname')); }}><label>새 닉네임<input name="nickname" minLength="2" maxLength="20" placeholder="새 닉네임" disabled={!user.renameTokens} required /></label><button className="primary" disabled={!user.renameTokens}>변경권 사용하기</button></form><h3>차단 목록</h3><div>{blocks.length ? blocks.map(block => <div className="row" key={block.id}><span>{block.nickname}</span><button className="secondary" onClick={() => unblock(block.id)}>차단 해제</button></div>) : <p>차단한 사람이 없습니다.</p>}</div></>;
 }
 
 function Admin({ notify, onAdmin }) {
@@ -60,18 +86,18 @@ function Admin({ notify, onAdmin }) {
 
 function People({ people, user, onReport, onBlock }) {
   const [selected, setSelected] = useState(null);
-  return <><h2>참여자</h2><p>이 방에 있는 사람을 신고하거나 차단할 수 있습니다.</p><div>{people.map(person => <button key={person.id} className="person" onClick={() => person.id !== user.id && setSelected(person)}><span className="avatar">{person.nickname.slice(0, 1)}</span><span>{person.nickname} <small>Lv.{person.level}</small>{person.id === user.id ? ' · 나' : ''}</span></button>)}</div>{selected && <div className="person-actions"><p>{selected.nickname} 님</p><button className="secondary" onClick={() => onReport(selected.id)}>신고하기</button> <button className="secondary" onClick={() => onBlock(selected.id)}>차단하기</button></div>}</>;
+  return <><h2>참여자</h2><p>이 방에 있는 사람을 신고하거나 차단할 수 있습니다.</p><div>{people.map(person => <button key={person.id} className="person" onClick={() => person.id !== user.id && setSelected(person)}><Avatar id={person.id} nickname={person.nickname} avatarUpdatedAt={person.avatarUpdatedAt} /><span>{person.nickname} <small>Lv.{person.level}</small>{person.id === user.id ? ' · 나' : ''}</span></button>)}</div>{selected && <div className="person-actions"><p>{selected.nickname} 님</p><button className="secondary" onClick={() => onReport(selected.id)}>신고하기</button> <button className="secondary" onClick={() => onBlock(selected.id)}>차단하기</button></div>}</>;
 }
 
 function Account({ user, onProfile, onAdmin, onLogout }) {
-  return <><h2>내 계정</h2><p>{user.nickname} · Lv. {user.level}</p><button className="secondary full" onClick={onProfile}>프로필과 차단 목록</button>{user.role === 'admin' && <button className="secondary full" onClick={onAdmin}>관리자 화면</button>}<button className="secondary full" onClick={onLogout}>로그아웃</button></>;
+  return <><h2>내 계정</h2><div className="account-identity"><Avatar id={user.id} nickname={user.nickname} avatarUpdatedAt={user.avatarUpdatedAt} /><p>{user.nickname} · Lv. {user.level}</p></div><button className="secondary full" onClick={onProfile}>프로필과 차단 목록</button>{user.role === 'admin' && <button className="secondary full" onClick={onAdmin}>관리자 화면</button>}<button className="secondary full" onClick={onLogout}>로그아웃</button></>;
 }
 
 function Content({ type, ...props }) {
   if (type === 'room') return <RoomForm onCreate={props.onRoom} />;
   if (type === 'poll') return <PollForm onCreate={props.onPoll} />;
   if (type === 'vote') return <PollVote poll={props.poll} onVote={props.onVote} onCancelVote={props.onCancelVote} />;
-  if (type === 'profile') return <Profile user={props.user} notify={props.notify} onRename={props.profileActions} />;
+  if (type === 'profile') return <Profile user={props.user} notify={props.notify} onRename={props.profileActions} onAvatarUpload={props.onAvatarUpload} onAvatarDelete={props.onAvatarDelete} />;
   if (type === 'admin') return <Admin notify={props.notify} onAdmin={props.onAdminAction} />;
   if (type === 'people') return <People people={props.people} user={props.user} onReport={props.onReport} onBlock={props.onBlock} />;
   if (type === 'account') return <Account user={props.user} onProfile={() => props.setModal('profile')} onAdmin={() => props.setModal('admin')} onLogout={props.onLogout} />;
