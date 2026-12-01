@@ -39,21 +39,42 @@ function App() {
     return () => clearInterval(timer);
   }, [user?.id, refreshRooms, notify]);
   useEffect(() => {
-    if (!roomId) return;
+    if (!roomId || roomState?.room.id !== roomId) return;
     let active = true;
-    let busy = false;
-    const timer = setInterval(async () => {
-      if (busy || !active) return;
-      busy = true;
-      const version = localChange.current;
-      try { const data = await request(`/rooms/${roomId}/state`); if (active && version === localChange.current) setRoomState(data); }
-      catch (error) {
-        if (!active) return;
-        if (['차단되었습니다.', '방을 찾을 수 없습니다.', '먼저 방에 참가해 주세요.'].includes(error.message)) { notify(error.message); setRoomId(null); setRoomState(null); await refreshRooms().catch(() => {}); }
-      } finally { busy = false; }
-    }, 2000);
-    return () => { active = false; clearInterval(timer); };
-  }, [roomId, refreshRooms, notify]);
+    const controller = new AbortController();
+    let revision = roomState.revision;
+    async function listen() {
+      while (active) {
+        try {
+          const change = await request(`/rooms/${roomId}/changes?since=${revision}`, { signal: controller.signal });
+          if (!active || change.revision === revision) continue;
+          let version = localChange.current;
+          let data = await request(`/rooms/${roomId}/state`, { signal: controller.signal });
+          while (active && version !== localChange.current) {
+            version = localChange.current;
+            data = await request(`/rooms/${roomId}/state`, { signal: controller.signal });
+          }
+          if (active) { revision = data.revision; setRoomState(data); }
+        } catch (error) {
+          if (!active) return;
+          if (['차단되었습니다.', '방을 찾을 수 없습니다.', '먼저 방에 참가해 주세요.'].includes(error.message)) {
+            notify(error.message);
+            setRoomId(null);
+            setRoomState(null);
+            await refreshRooms().catch(() => {});
+            return;
+          }
+          try {
+            const data = await request(`/rooms/${roomId}/state`, { signal: controller.signal });
+            if (active) { revision = data.revision; setRoomState(data); }
+          } catch { /* Try again after a brief connection delay. */ }
+          await new Promise(resolve => setTimeout(resolve, 1200));
+        }
+      }
+    }
+    listen();
+    return () => { active = false; controller.abort(); };
+  }, [roomId, roomState?.room.id, refreshRooms, notify]);
   useEffect(() => {
     const close = event => { if (event.key === 'Escape') { setModal(null); setContext(null); } };
     document.addEventListener('keydown', close);
