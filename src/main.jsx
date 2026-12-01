@@ -83,8 +83,9 @@ function App() {
 
   async function join(id) {
     try {
-      if (roomId && roomId !== id) { await post(`/rooms/${roomId}/leave`); setRoomId(null); setRoomState(null); }
       await post(`/rooms/${id}/join`);
+      if (roomId && roomId !== id) await post(`/rooms/${roomId}/leave`).catch(() => {});
+      if (roomId !== id) setRoomState(null);
       setRoomId(id);
       await Promise.all([refreshRoom(id), refreshRooms()]);
     } catch (error) { notify(error.message); }
