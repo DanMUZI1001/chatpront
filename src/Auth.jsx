@@ -48,10 +48,10 @@ export default function Auth({ onAuthenticated, notify }) {
 
   return <main className="auth-wrap">
     <div className="auth-intro">
-      <div className="eyebrow">닉네임으로 시작하는 대화</div>
-      <h1>말은 남기고,<br /><em>이름은 가볍게.</em></h1>
+      <div className="eyebrow">닉네임으로 들어오는 비밀 대화실</div>
+      <h1>이름은 감추고,<br /><em>말은 남기세요.</em></h1>
       <p>방을 만들고, 대화하고, 익명으로 투표하세요. 다른 사람에게는 닉네임만 보입니다.</p>
-      <div className="intro-card"><span>◌</span><div><strong>여기는 여백입니다</strong><small>서로를 존중하며 편하게 이야기해 주세요.</small></div></div>
+      <div className="intro-card"><span aria-hidden="true">✦</span><div><strong>여기는 여백입니다</strong><small>조용히 입장해 대화하세요.</small></div></div>
     </div>
     <section className="auth-card">
       <div className="tabs">
