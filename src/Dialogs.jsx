@@ -4,7 +4,18 @@ import Avatar from './Avatar.jsx';
 
 function RoomForm({ onCreate }) {
   const [unlimited, setUnlimited] = useState(false);
-  return <><h2>새 방 만들기</h2><p>대화 주제와 들어올 수 있는 인원을 정해 주세요.</p><form onSubmit={async event => { event.preventDefault(); const data = new FormData(event.currentTarget); await onCreate({ title: data.get('title'), description: data.get('description'), maxMembers: unlimited ? 0 : Number(data.get('maxMembers')) }); }}><label>방 이름<input name="title" minLength="2" maxLength="40" required placeholder="예: 오늘의 자유 대화" /></label><label>설명<input name="description" maxLength="120" placeholder="어떤 이야기를 나누나요?" /></label><label>최대 인원 <small>(방장 포함, 2~100명)</small><input name="maxMembers" type="number" min="2" max="100" step="1" defaultValue="10" required={!unlimited} disabled={unlimited} /></label><label className="room-unlimited-option"><input type="checkbox" checked={unlimited} onChange={event => setUnlimited(event.target.checked)} />인원 제한 없음</label><button className="primary">방 만들기</button></form></>;
+  const [isPrivate, setIsPrivate] = useState(false);
+  const [codeMode, setCodeMode] = useState('random');
+  return <><h2>새 방 만들기</h2><p>대화 주제와 들어올 수 있는 인원을 정해 주세요.</p><form onSubmit={async event => { event.preventDefault(); const data = new FormData(event.currentTarget); await onCreate({ title: data.get('title'), description: data.get('description'), maxMembers: unlimited ? 0 : Number(data.get('maxMembers')), isPrivate, code: isPrivate && codeMode === 'custom' ? data.get('code') : '' }); }}><label>방 이름<input name="title" minLength="2" maxLength="40" required placeholder="예: 오늘의 자유 대화" /></label><label>설명<input name="description" maxLength="120" placeholder="어떤 이야기를 나누나요?" /></label><label>최대 인원 <small>(방장 포함, 2~100명)</small><input name="maxMembers" type="number" min="2" max="100" step="1" defaultValue="10" required={!unlimited} disabled={unlimited} /></label><label className="room-unlimited-option"><input type="checkbox" checked={unlimited} onChange={event => setUnlimited(event.target.checked)} />인원 제한 없음</label><label className="room-unlimited-option"><input type="checkbox" checked={isPrivate} onChange={event => setIsPrivate(event.target.checked)} />비공개 방으로 만들기</label>{isPrivate && <div className="private-room-options"><p>입장 코드를 아는 사람만 들어올 수 있습니다.</p><label className="room-unlimited-option"><input type="radio" name="codeMode" checked={codeMode === 'random'} onChange={() => setCodeMode('random')} />코드 자동 생성</label><label className="room-unlimited-option"><input type="radio" name="codeMode" checked={codeMode === 'custom'} onChange={() => setCodeMode('custom')} />직접 정하기</label>{codeMode === 'custom' && <label>입장 코드 <small>(영문·숫자·하이픈 4~32자, 대소문자 구분)</small><input name="code" minLength="4" maxLength="32" pattern="[A-Za-z0-9-]{4,32}" autoComplete="off" required placeholder="예: Secret-2026" /></label>}</div>}<button className="primary">방 만들기</button></form></>;
+}
+
+function PrivateJoin({ room, onJoin }) {
+  const [busy, setBusy] = useState(false);
+  return <><h2>비공개 방 입장</h2><p>“{room?.title}”에 들어가려면 입장 코드를 입력하세요.</p><form onSubmit={async event => { event.preventDefault(); setBusy(true); try { await onJoin(new FormData(event.currentTarget).get('code')); } finally { setBusy(false); } }}><label>입장 코드<input name="code" minLength="4" maxLength="32" autoComplete="off" required autoFocus /></label><button className="primary" disabled={busy}>{busy ? '확인 중...' : '입장하기'}</button></form></>;
+}
+
+function PrivateCode({ room, notify }) {
+  return <><h2>비공개 방을 만들었습니다</h2><p>“{room?.title}”의 입장 코드입니다. 이 코드는 지금만 표시되니 공유하거나 보관해 주세요.</p><div className="private-code-display"><code>{room?.code}</code><button className="secondary" onClick={async () => { try { await navigator.clipboard.writeText(room.code); notify('입장 코드를 복사했습니다.'); } catch { notify('코드를 직접 선택해 복사해 주세요.'); } }}>복사</button></div></>;
 }
 
 function PollForm({ onCreate }) {
@@ -96,6 +107,8 @@ function Account({ user, onProfile, onAdmin, onLogout }) {
 
 function Content({ type, ...props }) {
   if (type === 'room') return <RoomForm onCreate={props.onRoom} />;
+  if (type === 'join-private') return <PrivateJoin room={props.privateJoinRoom} onJoin={props.onJoinPrivate} />;
+  if (type === 'private-code') return <PrivateCode room={props.createdPrivateCode} notify={props.notify} />;
   if (type === 'poll') return <PollForm onCreate={props.onPoll} />;
   if (type === 'vote') return <PollVote poll={props.poll} onVote={props.onVote} onCancelVote={props.onCancelVote} />;
   if (type === 'profile') return <Profile user={props.user} notify={props.notify} onRename={props.profileActions} onAvatarUpload={props.onAvatarUpload} onAvatarDelete={props.onAvatarDelete} />;

@@ -14,6 +14,8 @@ function App() {
   const [roomId, setRoomId] = useState(null);
   const [roomState, setRoomState] = useState(null);
   const [modal, setModal] = useState(null);
+  const [privateJoinRoom, setPrivateJoinRoom] = useState(null);
+  const [createdPrivateCode, setCreatedPrivateCode] = useState(null);
   const [selectedPollId, setSelectedPollId] = useState(null);
   const [context, setContext] = useState(null);
   const [toast, setToast] = useState('');
@@ -97,19 +99,33 @@ function App() {
     return () => { active = false; controller.abort(); };
   }, [roomId, roomState?.room.id, refreshRooms, notify]);
   useEffect(() => {
-    const close = event => { if (event.key === 'Escape') { setModal(null); setContext(null); } };
+    const close = event => { if (event.key === 'Escape') { setModal(null); setPrivateJoinRoom(null); setCreatedPrivateCode(null); setContext(null); } };
     document.addEventListener('keydown', close);
     return () => document.removeEventListener('keydown', close);
   }, []);
 
-  async function join(id) {
+  async function join(id, code) {
+    const target = rooms.find(room => room.id === id);
+    if (target?.isPrivate && target.ownerId !== user.id && code === undefined) {
+      setPrivateJoinRoom(target);
+      setModal('join-private');
+      return false;
+    }
     try {
-      await post(`/rooms/${id}/join`);
+      await post(`/rooms/${id}/join`, code === undefined ? {} : { code });
       if (roomId && roomId !== id) await post(`/rooms/${roomId}/leave`).catch(() => {});
       if (roomId !== id) setRoomState(null);
       setRoomId(id);
       await Promise.all([refreshRoom(id), refreshRooms()]);
-    } catch (error) { notify(error.message); }
+      return true;
+    } catch (error) { notify(error.message); return false; }
+  }
+
+  async function joinPrivate(code) {
+    if (!privateJoinRoom) return false;
+    const joined = await join(privateJoinRoom.id, String(code).trim());
+    if (joined) { setModal(null); setPrivateJoinRoom(null); }
+    return joined;
   }
 
   async function leave(send = true) {
@@ -185,9 +201,10 @@ function App() {
     try {
       const result = await post('/rooms', data);
       roomListChange.current++;
-      setRooms(current => [{ id: result.id, title: data.title.trim(), description: data.description.trim(), ownerId: user.id, owner: user.nickname, maxMembers: data.maxMembers, members: 0, isFull: 0 }, ...current.filter(room => room.id !== result.id)]);
+      setRooms(current => [{ id: result.id, title: data.title.trim(), description: data.description.trim(), ownerId: user.id, owner: user.nickname, maxMembers: data.maxMembers, isPrivate: data.isPrivate ? 1 : 0, members: 0, isFull: 0 }, ...current.filter(room => room.id !== result.id)]);
       setModal(null);
       await join(result.id);
+      if (result.code) { setCreatedPrivateCode({ title: data.title.trim(), code: result.code }); setModal('private-code'); }
     }
     catch (error) { notify(error.message); }
   }
@@ -241,7 +258,7 @@ function App() {
   return <div className={`shell ${user ? 'chat-shell' : ''}`} onClick={() => context && setContext(null)}>
     <header className="topbar"><div className="brand"><span className="brand-mark" aria-hidden="true">SR</span><span className="brand-name">Secret Room</span><span className="brand-sub">PRIVATE CHAT</span></div>{user && <button className="top-user" aria-label="계정 메뉴" onClick={() => setModal('account')}>{user.nickname} · Lv. {user.level}</button>}</header>
     {loading ? <main className="empty-room loading-screen">Secret Room을 여는 중...</main> : user ? <Chat rooms={rooms} roomId={roomId} roomState={roomState} user={user} onJoin={join} onNewRoom={() => setModal('room')} onProfile={() => setModal('profile')} onAdmin={() => setModal('admin')} onLogout={logout} onLeave={() => leave()} onDeleteRoom={deleteRoom} onNewPoll={() => setModal('poll')} onPeople={() => setModal('people')} onMessage={submitMessage} onOpenPoll={id => { setSelectedPollId(id); setModal('vote'); }} onContextMenu={showContext} /> : <Auth onAuthenticated={setUser} notify={notify} />}
-    {user && <Dialogs type={modal} onClose={() => setModal(null)} setModal={setModal} user={user} people={roomState?.people || []} poll={roomState?.polls.find(poll => poll.id === selectedPollId)} onVote={vote} onCancelVote={cancelVote} notify={notify} onRoom={createRoom} onPoll={createPoll} onAvatarUpload={uploadAvatar} onAvatarDelete={deleteAvatar} profileActions={{ rename, unblock: id => post('/unblock', { targetId: id }) }} onAdminAction={adminAction} onReport={report} onBlock={block} onLogout={logout} />}
+    {user && <Dialogs type={modal} onClose={() => { setModal(null); setPrivateJoinRoom(null); setCreatedPrivateCode(null); }} setModal={setModal} user={user} people={roomState?.people || []} poll={roomState?.polls.find(poll => poll.id === selectedPollId)} privateJoinRoom={privateJoinRoom} createdPrivateCode={createdPrivateCode} onJoinPrivate={joinPrivate} onVote={vote} onCancelVote={cancelVote} notify={notify} onRoom={createRoom} onPoll={createPoll} onAvatarUpload={uploadAvatar} onAvatarDelete={deleteAvatar} profileActions={{ rename, unblock: id => post('/unblock', { targetId: id }) }} onAdminAction={adminAction} onReport={report} onBlock={block} onLogout={logout} />}
     {context && <div className="context-menu" style={{ left: context.x, top: context.y }} onClick={event => event.stopPropagation()}><button onClick={() => report(context.person.id)}>신고하기</button><button onClick={() => block(context.person.id)}>차단하기</button></div>}
     {toast && <div className="toast" role="status">{toast}</div>}
   </div>;

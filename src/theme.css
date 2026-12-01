@@ -277,6 +277,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .modal p { color: #b9c7bd; }
 .modal .room-unlimited-option { display: flex; align-items: center; gap: 9px; margin-top: 4px; font-weight: 500; cursor: pointer; }
 .modal .room-unlimited-option input { width: 18px; height: 18px; margin: 0; accent-color: var(--gold); }
+.private-room-options { margin-top: 13px; padding: 14px 16px; border: 1px solid #665c49; border-radius: 7px; background: #172428; }
+.private-room-options p { margin: 0 0 10px; font-size: 12px; }
+.private-room-options .room-unlimited-option { margin: 9px 0; }
+.private-code-display { display: flex; align-items: center; gap: 10px; margin-top: 20px; }
+.private-code-display code { flex: 1; overflow: auto; padding: 13px 15px; border: 1px solid #8a7552; border-radius: 6px; color: var(--gold-light); background: #101b20; font-size: 18px; letter-spacing: .08em; user-select: all; }
+.private-code-display button { flex: none; }
 .modal-close { color: #d2bb92; }
 .modal-close:hover { color: #fff0ce; }
 .modal .row { border-bottom-color: #46514e; }

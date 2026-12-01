@@ -15,7 +15,7 @@ function Sidebar({ rooms, roomId, user, onJoin, onNewRoom, onProfile, onAdmin, o
   return <aside className="sidebar">
     <div className="sidebar-head"><div className="eyebrow">내가 만든 공간</div><h1>내 대화방 <span>{ownedRooms.length}</span></h1><button className="primary" onClick={onNewRoom}>＋ 방 만들기</button></div>
     <div className="room-list">
-      {ownedRooms.length ? ownedRooms.map(room => <button key={room.id} className={`room-item ${roomId === room.id ? 'active' : ''}`} onClick={() => onJoin(room.id)}><strong>{room.title}</strong><small>{capacityText(room.members, room.maxMembers)} · {room.description || '새로운 대화방'}</small></button>) : <p className="room-empty">내가 만든 방이 없습니다.</p>}
+      {ownedRooms.length ? ownedRooms.map(room => <button key={room.id} className={`room-item ${roomId === room.id ? 'active' : ''}`} onClick={() => onJoin(room.id)}><strong>{room.isPrivate ? '🔒 ' : ''}{room.title}</strong><small>{capacityText(room.members, room.maxMembers)} · {room.description || '새로운 대화방'}</small></button>) : <p className="room-empty">내가 만든 방이 없습니다.</p>}
     </div>
     <div className="sidebar-foot"><LevelCard user={user} /><button className="text-button" onClick={onProfile}>내 프로필 · 차단 목록</button>{user.role === 'admin' && <button className="text-button" onClick={onAdmin}>관리자 화면</button>}<button className="text-button" onClick={onLogout}>로그아웃</button></div>
   </aside>;
@@ -49,7 +49,7 @@ function Conversation({ rooms, roomId, roomState, user, onJoin, onLeave, onDelet
     return <section className="conversation"><div className="room-browser">
       <div className="room-browser-heading"><span className="eyebrow">공간 둘러보기</span><h2>대화할 방을 골라 주세요</h2><p>다른 사람이 만든 방에 참가해 대화를 시작하세요.</p></div>
       <div className="room-browser-list"><div className="room-browser-label">참가할 수 있는 방 <span>{otherRooms.length}</span></div>
-        {otherRooms.length ? <div className="room-browser-grid">{otherRooms.map(room => <button key={room.id} className="room-browser-card" onClick={() => onJoin(room.id)}><span className="room-browser-symbol" aria-hidden="true">✦</span><span className="room-browser-copy"><strong>{room.title}</strong><small>{room.description || '새로운 대화방'}</small><span>{room.owner} · {capacityText(room.members, room.maxMembers)}{room.isFull ? ' · 정원 마감' : ''}</span></span><span className="room-browser-arrow" aria-hidden="true">↗</span></button>)}</div> : <div className="room-browser-empty"><span aria-hidden="true">✦</span><p>아직 다른 사람이 만든 방이 없습니다.</p></div>}
+        {otherRooms.length ? <div className="room-browser-grid">{otherRooms.map(room => <button key={room.id} className="room-browser-card" onClick={() => onJoin(room.id)}><span className="room-browser-symbol" aria-hidden="true">{room.isPrivate ? '◆' : '✦'}</span><span className="room-browser-copy"><strong>{room.title}</strong><small>{room.description || '새로운 대화방'}</small><span>{room.isPrivate ? '비공개 · ' : ''}{room.owner} · {capacityText(room.members, room.maxMembers)}{room.isFull ? ' · 정원 마감' : ''}</span></span><span className="room-browser-arrow" aria-hidden="true">↗</span></button>)}</div> : <div className="room-browser-empty"><span aria-hidden="true">✦</span><p>아직 다른 사람이 만든 방이 없습니다.</p></div>}
       </div>
     </div></section>;
   }
