@@ -13,6 +13,7 @@ function App() {
   const [roomId, setRoomId] = useState(null);
   const [roomState, setRoomState] = useState(null);
   const [modal, setModal] = useState(null);
+  const [selectedPollId, setSelectedPollId] = useState(null);
   const [context, setContext] = useState(null);
   const [toast, setToast] = useState('');
   const toastTimer = useRef(null);
@@ -57,6 +58,8 @@ function App() {
     if (send && roomId) await post(`/rooms/${roomId}/leave`).catch(() => {});
     setRoomId(null);
     setRoomState(null);
+    setModal(null);
+    setSelectedPollId(null);
     await refreshRooms().catch(() => {});
   }
 
@@ -72,8 +75,13 @@ function App() {
   }
 
   async function vote(pollId, option) {
-    try { await post(`/polls/${pollId}/vote`, { option }); notify('익명 투표에 참여했습니다.'); await refreshRoom(roomId); }
-    catch (error) { notify(error.message); }
+    try { await post(`/polls/${pollId}/vote`, { option }); notify('투표를 저장했습니다.'); await refreshRoom(roomId); return true; }
+    catch (error) { notify(error.message); return false; }
+  }
+
+  async function cancelVote(pollId) {
+    try { await request(`/polls/${pollId}/vote`, { method: 'DELETE' }); notify('투표를 취소했습니다.'); await refreshRoom(roomId); return true; }
+    catch (error) { notify(error.message); return false; }
   }
 
   async function createRoom(data) {
@@ -117,10 +125,10 @@ function App() {
     setContext({ person, x: Math.min(event.clientX, window.innerWidth - 155), y: Math.min(event.clientY, window.innerHeight - 100) });
   }
 
-  return <div className="shell" onClick={() => context && setContext(null)}>
+  return <div className={`shell ${user ? 'chat-shell' : ''}`} onClick={() => context && setContext(null)}>
     <header className="topbar"><div className="brand"><span className="brand-mark">◌</span><span>여백</span><span className="brand-sub">QUIETROOM</span></div>{user && <button className="top-user" aria-label="계정 메뉴" onClick={() => setModal('account')}>{user.nickname} · Lv. {user.level}</button>}</header>
-    {loading ? <main className="empty-room loading-screen">여백을 여는 중...</main> : user ? <Chat rooms={rooms} roomId={roomId} roomState={roomState} user={user} onJoin={join} onNewRoom={() => setModal('room')} onProfile={() => setModal('profile')} onAdmin={() => setModal('admin')} onLogout={logout} onLeave={() => leave()} onNewPoll={() => setModal('poll')} onPeople={() => setModal('people')} onMessage={submitMessage} onVote={vote} onContextMenu={showContext} /> : <Auth onAuthenticated={setUser} notify={notify} />}
-    {user && <Dialogs type={modal} onClose={() => setModal(null)} setModal={setModal} user={user} people={roomState?.people || []} notify={notify} onRoom={createRoom} onPoll={createPoll} profileActions={{ rename, unblock: id => post('/unblock', { targetId: id }) }} onAdminAction={adminAction} onReport={report} onBlock={block} onLogout={logout} />}
+    {loading ? <main className="empty-room loading-screen">여백을 여는 중...</main> : user ? <Chat rooms={rooms} roomId={roomId} roomState={roomState} user={user} onJoin={join} onNewRoom={() => setModal('room')} onProfile={() => setModal('profile')} onAdmin={() => setModal('admin')} onLogout={logout} onLeave={() => leave()} onNewPoll={() => setModal('poll')} onPeople={() => setModal('people')} onMessage={submitMessage} onOpenPoll={id => { setSelectedPollId(id); setModal('vote'); }} onContextMenu={showContext} /> : <Auth onAuthenticated={setUser} notify={notify} />}
+    {user && <Dialogs type={modal} onClose={() => setModal(null)} setModal={setModal} user={user} people={roomState?.people || []} poll={roomState?.polls.find(poll => poll.id === selectedPollId)} onVote={vote} onCancelVote={cancelVote} notify={notify} onRoom={createRoom} onPoll={createPoll} profileActions={{ rename, unblock: id => post('/unblock', { targetId: id }) }} onAdminAction={adminAction} onReport={report} onBlock={block} onLogout={logout} />}
     {context && <div className="context-menu" style={{ left: context.x, top: context.y }} onClick={event => event.stopPropagation()}><button onClick={() => report(context.person.id)}>신고하기</button><button onClick={() => block(context.person.id)}>차단하기</button></div>}
     {toast && <div className="toast" role="status">{toast}</div>}
   </div>;

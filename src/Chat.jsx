@@ -17,16 +17,16 @@ function Sidebar({ rooms, roomId, user, onJoin, onNewRoom, onProfile, onAdmin, o
   </aside>;
 }
 
-function Polls({ polls, onVote }) {
+function Polls({ polls, onOpenPoll }) {
   return <div className="poll-strip">
     {polls.map(poll => {
       const closed = poll.closesAt < Date.now();
-      return <div className="poll-card" key={poll.id}><small>익명 투표 · {poll.voted ? '참여 완료' : closed ? '마감' : '진행 중'}</small><h3>{poll.question}</h3>{poll.options.map((option, index) => <button key={option} className="poll-option" disabled={poll.voted || closed} onClick={() => onVote(poll.id, index)}><span>{option}</span><strong>{poll.counts[index]}</strong></button>)}</div>;
+      return <button className="poll-card" key={poll.id} onClick={() => onOpenPoll(poll.id)} aria-label={`${poll.question} 투표 열기`}><span className="poll-card-icon" aria-hidden="true">◌</span><span className="poll-card-copy"><small>익명 투표 · {closed ? '마감' : poll.voted ? '참여 완료' : '진행 중'}</small><strong>{poll.question}</strong></span><span className="poll-card-arrow" aria-hidden="true">↗</span></button>;
     })}
   </div>;
 }
 
-function Conversation({ roomId, roomState, user, onLeave, onNewPoll, onPeople, onMessage, onVote }) {
+function Conversation({ roomId, roomState, user, onLeave, onNewPoll, onPeople, onMessage, onOpenPoll }) {
   const [draft, setDraft] = useState('');
   const messagesRef = useRef(null);
   useEffect(() => { setDraft(''); }, [roomId]);
@@ -42,7 +42,7 @@ function Conversation({ roomId, roomState, user, onLeave, onNewPoll, onPeople, o
   if (!roomId) return <section className="conversation"><div className="empty-room"><div className="empty-orbit">◌</div><h2>대화할 방을 골라 주세요</h2><p>새로운 방을 만들거나 목록에서 참가할 수 있습니다.</p></div></section>;
   return <section className="conversation"><div className="room-view">
     <div className="room-head"><div><span className="eyebrow">지금의 대화</span><h2>{roomState?.room.title || '방을 여는 중...'}</h2><p>{roomState?.room.description || '닉네임으로 편하게 대화해 보세요.'}</p></div><div className="room-actions"><button className="secondary" onClick={onNewPoll}>＋ 익명 투표</button><button id="show-people" className="secondary" onClick={onPeople}>참여자</button><button className="secondary" onClick={onLeave}>나가기</button></div></div>
-    <Polls polls={roomState?.polls || []} onVote={onVote} />
+    <Polls polls={roomState?.polls || []} onOpenPoll={onOpenPoll} />
     <div className="messages" ref={messagesRef}>{roomState?.messages?.length ? roomState.messages.map(message => <div key={message.id} className={`message ${message.userId === user.id ? 'mine' : ''}`}><div className="avatar">{message.nickname.slice(0, 1)}</div><div className="message-main"><div className="message-meta"><strong>{message.nickname}</strong>{new Date(message.createdAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</div><div className="bubble">{message.body}</div></div></div>) : <p className="messages-empty">첫 메시지를 보내 보세요.</p>}</div>
     <form className="message-form" onSubmit={submit}><input maxLength="1000" autoComplete="off" placeholder="메시지를 입력하세요" aria-label="메시지" value={draft} onChange={e => setDraft(e.target.value)} /><button className="primary" disabled={!roomState}>보내기</button></form>
   </div></section>;

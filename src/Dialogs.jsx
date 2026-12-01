@@ -9,6 +9,27 @@ function PollForm({ onCreate }) {
   return <><h2>익명 투표 만들기</h2><p>투표한 사람의 이름은 표시되지 않습니다.</p><form onSubmit={async event => { event.preventDefault(); const data = new FormData(event.currentTarget); await onCreate({ question: data.get('question'), options: String(data.get('options')).split('\n'), hours: Number(data.get('hours')) }); }}><label>질문<input name="question" maxLength="120" required placeholder="무엇을 정할까요?" /></label><label>선택지 <small>(한 줄에 하나, 2~6개)</small><textarea name="options" required placeholder={'첫 번째 선택지\n두 번째 선택지'} /></label><label>마감까지 시간<input name="hours" type="number" min="1" max="168" defaultValue="24" /></label><button className="primary">투표 만들기</button></form></>;
 }
 
+function PollVote({ poll, onVote, onCancelVote }) {
+  const [choice, setChoice] = useState(poll?.selectedOption ?? null);
+  if (!poll) return <p>투표를 불러오는 중입니다.</p>;
+  const closed = poll.closesAt <= Date.now();
+  const total = poll.counts.reduce((sum, count) => sum + count, 0);
+
+  return <div className="poll-detail">
+    <span className="eyebrow">익명 투표 · {closed ? '마감' : '진행 중'}</span>
+    <h2>{poll.question}</h2>
+    <p>{total}명 참여 · {closed ? '마감된 투표입니다.' : `${new Date(poll.closesAt).toLocaleString('ko-KR')} 마감`}</p>
+    <div className="poll-choices" aria-label="투표 선택지">
+      {poll.options.map((option, index) => <button key={index} type="button" aria-pressed={choice === index} disabled={closed} className={`poll-choice ${choice === index ? 'selected' : ''}`} onClick={() => setChoice(index)}>
+        <span className="poll-choice-top"><span className="poll-radio" aria-hidden="true" /><strong>{option}</strong><span>{poll.counts[index]}표</span></span>
+        <span className="poll-result-bar"><span style={{ width: `${total ? poll.counts[index] / total * 100 : 0}%` }} /></span>
+      </button>)}
+    </div>
+    {!closed && <div className="poll-detail-actions"><button className="primary" disabled={choice === null || choice === poll.selectedOption} onClick={() => onVote(poll.id, choice)}>{poll.voted ? '투표 변경하기' : '투표하기'}</button>{poll.voted && <button className="secondary" onClick={() => onCancelVote(poll.id).then(ok => { if (ok) setChoice(null); })}>내 투표 취소</button>}</div>}
+    <p className="poll-privacy">누가 어떤 선택지를 골랐는지는 다른 참여자에게 표시되지 않습니다.</p>
+  </div>;
+}
+
 function Profile({ user, notify, onRename }) {
   const [blocks, setBlocks] = useState([]);
   useEffect(() => { request('/blocks').then(data => setBlocks(data.blocks)).catch(error => notify(error.message)); }, []);
@@ -49,6 +70,7 @@ function Account({ user, onProfile, onAdmin, onLogout }) {
 function Content({ type, ...props }) {
   if (type === 'room') return <RoomForm onCreate={props.onRoom} />;
   if (type === 'poll') return <PollForm onCreate={props.onPoll} />;
+  if (type === 'vote') return <PollVote poll={props.poll} onVote={props.onVote} onCancelVote={props.onCancelVote} />;
   if (type === 'profile') return <Profile user={props.user} notify={props.notify} onRename={props.profileActions} />;
   if (type === 'admin') return <Admin notify={props.notify} onAdmin={props.onAdminAction} />;
   if (type === 'people') return <People people={props.people} user={props.user} onReport={props.onReport} onBlock={props.onBlock} />;
@@ -58,5 +80,5 @@ function Content({ type, ...props }) {
 
 export default function Dialogs({ type, onClose, ...props }) {
   if (!type) return null;
-  return <div className="modal-backdrop" onMouseDown={event => event.target === event.currentTarget && onClose()}><div className="modal" role="dialog" aria-modal="true"><button className="modal-close" aria-label="닫기" onClick={onClose}>×</button><Content key={type} type={type} {...props} /></div></div>;
+  return <div className="modal-backdrop" onMouseDown={event => event.target === event.currentTarget && onClose()}><div className={`modal ${type === 'vote' ? 'poll-modal' : ''}`} role="dialog" aria-modal="true"><button className="modal-close" aria-label="닫기" onClick={onClose}>×</button><Content key={type === 'vote' ? props.poll?.id : type} type={type} {...props} /></div></div>;
 }
