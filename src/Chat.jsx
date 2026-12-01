@@ -4,7 +4,7 @@ import Avatar from './Avatar.jsx';
 const capacityText = (members, maxMembers) => maxMembers ? `${members}/${maxMembers}명` : `${members}명 · 제한 없음`;
 
 function LevelCard({ user }) {
-  const previous = 50 * (user.level - 1) * user.level / 2;
+  const previous = 50 * (user.level - 1);
   const next = user.nextLevelMessages;
   const progress = Math.min(100, Math.round((user.messages - previous) / (next - previous) * 100));
   return <div id="level-card"><div className="level-identity"><Avatar id={user.id} nickname={user.nickname} avatarUpdatedAt={user.avatarUpdatedAt} /><strong>Lv. {user.level} · {user.nickname}</strong></div><div style={{ marginTop: 5 }}>대화 {user.messages} / {next} · 변경권 {user.renameTokens}장</div><div className="progress"><span style={{ width: `${progress}%` }} /></div></div>;

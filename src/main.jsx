@@ -158,7 +158,7 @@ function App() {
       const result = await post(`/rooms/${roomId}/messages`, { body });
       if (result.leveledUp) notify(`레벨 ${result.level}! 닉네임 변경권 1장을 받았습니다.`);
       localChange.current++;
-      setUser(current => current ? { ...current, messages: current.messages + 1, level: result.level, renameTokens: result.renameTokens, nextLevelMessages: 50 * result.level * (result.level + 1) / 2 } : current);
+      setUser(current => current ? { ...current, messages: current.messages + 1, level: result.level, renameTokens: result.renameTokens, nextLevelMessages: 50 * result.level } : current);
       setRoomState(current => current && current.room.id === roomId && !current.messages.some(message => message.id === result.message.id) ? { ...current, messages: [...current.messages, result.message].slice(-100) } : current);
       return true;
     } catch (error) { notify(error.message); return false; }
