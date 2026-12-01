@@ -18,6 +18,7 @@ function App() {
   const [context, setContext] = useState(null);
   const [toast, setToast] = useState('');
   const toastTimer = useRef(null);
+  const localChange = useRef(0);
 
   const notify = useCallback(message => {
     setToast(message);
@@ -33,18 +34,26 @@ function App() {
   }, [notify]);
   useEffect(() => { if (user) refreshRooms().catch(error => notify(error.message)); }, [user?.id, refreshRooms, notify]);
   useEffect(() => {
-    if (!user || roomId) return;
+    if (!user) return;
     const timer = setInterval(() => refreshRooms().catch(error => notify(error.message)), 12000);
     return () => clearInterval(timer);
-  }, [user?.id, roomId, refreshRooms, notify]);
+  }, [user?.id, refreshRooms, notify]);
   useEffect(() => {
     if (!roomId) return;
+    let active = true;
+    let busy = false;
     const timer = setInterval(async () => {
-      try { await refreshRoom(roomId); await refreshRooms(); }
-      catch (error) { notify(error.message); setRoomId(null); setRoomState(null); await refreshRooms().catch(() => {}); }
-    }, 12000);
-    return () => clearInterval(timer);
-  }, [roomId, refreshRoom, refreshRooms, notify]);
+      if (busy || !active) return;
+      busy = true;
+      const version = localChange.current;
+      try { const data = await request(`/rooms/${roomId}/state`); if (active && version === localChange.current) setRoomState(data); }
+      catch (error) {
+        if (!active) return;
+        if (['차단되었습니다.', '방을 찾을 수 없습니다.', '먼저 방에 참가해 주세요.'].includes(error.message)) { notify(error.message); setRoomId(null); setRoomState(null); await refreshRooms().catch(() => {}); }
+      } finally { busy = false; }
+    }, 2000);
+    return () => { active = false; clearInterval(timer); };
+  }, [roomId, refreshRooms, notify]);
   useEffect(() => {
     const close = event => { if (event.key === 'Escape') { setModal(null); setContext(null); } };
     document.addEventListener('keydown', close);
@@ -89,20 +98,43 @@ function App() {
     try {
       const result = await post(`/rooms/${roomId}/messages`, { body });
       if (result.leveledUp) notify(`레벨 ${result.level}! 닉네임 변경권 1장을 받았습니다.`);
-      const me = await request('/me');
-      setUser(me.user);
-      await refreshRoom(roomId);
+      localChange.current++;
+      setUser(current => current ? { ...current, messages: current.messages + 1, level: result.level, renameTokens: result.renameTokens, nextLevelMessages: 50 * result.level * (result.level + 1) / 2 } : current);
+      setRoomState(current => current && current.room.id === roomId && !current.messages.some(message => message.id === result.message.id) ? { ...current, messages: [...current.messages, result.message].slice(-100) } : current);
       return true;
     } catch (error) { notify(error.message); return false; }
   }
 
   async function vote(pollId, option) {
-    try { await post(`/polls/${pollId}/vote`, { option }); notify('투표를 저장했습니다.'); await refreshRoom(roomId); return true; }
+    try {
+      await post(`/polls/${pollId}/vote`, { option });
+      localChange.current++;
+      setRoomState(current => current ? { ...current, polls: current.polls.map(poll => {
+        if (poll.id !== pollId) return poll;
+        const counts = [...poll.counts];
+        if (poll.selectedOption !== null) counts[poll.selectedOption]--;
+        counts[option]++;
+        return { ...poll, counts, voted: true, selectedOption: option };
+      }) } : current);
+      notify('투표를 저장했습니다.');
+      return true;
+    }
     catch (error) { notify(error.message); return false; }
   }
 
   async function cancelVote(pollId) {
-    try { await request(`/polls/${pollId}/vote`, { method: 'DELETE' }); notify('투표를 취소했습니다.'); await refreshRoom(roomId); return true; }
+    try {
+      await request(`/polls/${pollId}/vote`, { method: 'DELETE' });
+      localChange.current++;
+      setRoomState(current => current ? { ...current, polls: current.polls.map(poll => {
+        if (poll.id !== pollId) return poll;
+        const counts = [...poll.counts];
+        if (poll.selectedOption !== null) counts[poll.selectedOption]--;
+        return { ...poll, counts, voted: false, selectedOption: null };
+      }) } : current);
+      notify('투표를 취소했습니다.');
+      return true;
+    }
     catch (error) { notify(error.message); return false; }
   }
 
@@ -112,7 +144,7 @@ function App() {
   }
 
   async function createPoll(data) {
-    try { await post(`/rooms/${roomId}/polls`, data); setModal(null); await refreshRoom(roomId); }
+    try { const result = await post(`/rooms/${roomId}/polls`, data); localChange.current++; setModal(null); setRoomState(current => current && current.room.id === roomId ? { ...current, polls: [result.poll, ...current.polls].slice(0, 20) } : current); }
     catch (error) { notify(error.message); }
   }
 
@@ -122,7 +154,7 @@ function App() {
   }
 
   async function block(targetId) {
-    try { await post('/block', { targetId }); notify('차단했습니다.'); setModal(null); setContext(null); await leave(false); }
+    try { await post('/block', { targetId }); notify('차단했습니다.'); setModal(null); setContext(null); if (roomId && targetId === roomState?.room.ownerId) await leave(false); else if (roomId) await refreshRoom(roomId); }
     catch (error) { notify(error.message); }
   }
 
