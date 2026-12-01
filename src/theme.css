@@ -47,7 +47,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   background: #b8985e30;
   pointer-events: none;
 }
-.brand { gap: 11px; color: var(--gold-light); font-family: 'Noto Serif KR', serif; letter-spacing: -.06em; }
+.brand { gap: 11px; color: var(--gold-light); font-family: 'DM Sans', sans-serif; letter-spacing: .01em; }
+.brand-name { font-size: 21px; font-weight: 700; white-space: nowrap; }
 .brand-mark {
   display: grid;
   place-items: center;
@@ -58,7 +59,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   background: radial-gradient(circle, #9b474d 0 35%, #5a3034 36% 49%, #20292b 50%);
   color: var(--gold-light);
   font-family: 'DM Sans', sans-serif;
-  font-size: 19px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -.08em;
   line-height: 1;
   box-shadow: 0 0 0 3px #bb985b1c, inset 0 0 8px #0007;
 }
@@ -94,7 +97,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 .auth-intro { position: relative; }
 .auth-intro::before {
-  content: 'CONFIDENTIAL  ·  여백';
+  content: 'CONFIDENTIAL  ·  SR';
   display: block;
   width: fit-content;
   padding: 5px 12px;

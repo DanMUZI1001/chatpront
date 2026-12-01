@@ -3,7 +3,7 @@ import { post } from './api.js';
 
 const labels = {
   login: ['다시 만나서 반가워요', '로그인'],
-  signup: ['처음 만나는 여백', '회원가입'],
+  signup: ['Secret Room 첫 입장', '회원가입'],
   reset: ['비밀번호를 다시 설정해요', '비밀번호 변경'],
 };
 
@@ -51,7 +51,7 @@ export default function Auth({ onAuthenticated, notify }) {
       <div className="eyebrow">닉네임으로 들어오는 비밀 대화실</div>
       <h1>이름은 감추고,<br /><em>말은 남기세요.</em></h1>
       <p>방을 만들고, 대화하고, 익명으로 투표하세요. 다른 사람에게는 닉네임만 보입니다.</p>
-      <div className="intro-card"><span aria-hidden="true">✦</span><div><strong>여기는 여백입니다</strong><small>조용히 입장해 대화하세요.</small></div></div>
+      <div className="intro-card"><span aria-hidden="true">✦</span><div><strong>여기는 Secret Room입니다</strong><small>조용히 입장해 대화하세요.</small></div></div>
     </div>
     <section className="auth-card">
       <div className="tabs">
