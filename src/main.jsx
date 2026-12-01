@@ -204,9 +204,27 @@ function App() {
       setRooms(current => [{ id: result.id, title: data.title.trim(), description: data.description.trim(), ownerId: user.id, owner: user.nickname, maxMembers: data.maxMembers, isPrivate: data.isPrivate ? 1 : 0, members: 0, isFull: 0 }, ...current.filter(room => room.id !== result.id)]);
       setModal(null);
       await join(result.id);
-      if (result.code) { setCreatedPrivateCode({ title: data.title.trim(), code: result.code }); setModal('private-code'); }
+      if (result.code) { setCreatedPrivateCode({ roomId: result.id, title: data.title.trim(), code: result.code, fromCreation: true }); setModal('private-code'); }
     }
     catch (error) { notify(error.message); }
+  }
+
+  async function viewRoomCode() {
+    if (!roomId || roomState?.room.ownerId !== user.id || !roomState.room.isPrivate) return;
+    try {
+      const result = await request(`/rooms/${roomId}/code`);
+      setCreatedPrivateCode({ roomId, title: roomState.room.title, code: result.code, fromCreation: false });
+      setModal('private-code');
+    } catch (error) { notify(error.message); }
+  }
+
+  async function resetRoomCode() {
+    if (!createdPrivateCode || !window.confirm('새 입장 코드를 발급할까요? 이전 코드는 더 이상 사용할 수 없습니다.')) return;
+    try {
+      const result = await post(`/rooms/${createdPrivateCode.roomId}/code`);
+      setCreatedPrivateCode(current => current ? { ...current, code: result.code } : current);
+      notify('새 입장 코드를 발급했습니다.');
+    } catch (error) { notify(error.message); }
   }
 
   async function createPoll(data) {
@@ -257,8 +275,8 @@ function App() {
 
   return <div className={`shell ${user ? 'chat-shell' : ''}`} onClick={() => context && setContext(null)}>
     <header className="topbar"><div className="brand"><span className="brand-mark" aria-hidden="true">SR</span><span className="brand-name">Secret Room</span><span className="brand-sub">PRIVATE CHAT</span></div>{user && <button className="top-user" aria-label="계정 메뉴" onClick={() => setModal('account')}>{user.nickname} · Lv. {user.level}</button>}</header>
-    {loading ? <main className="empty-room loading-screen">Secret Room을 여는 중...</main> : user ? <Chat rooms={rooms} roomId={roomId} roomState={roomState} user={user} onJoin={join} onNewRoom={() => setModal('room')} onProfile={() => setModal('profile')} onAdmin={() => setModal('admin')} onLogout={logout} onLeave={() => leave()} onDeleteRoom={deleteRoom} onNewPoll={() => setModal('poll')} onPeople={() => setModal('people')} onMessage={submitMessage} onOpenPoll={id => { setSelectedPollId(id); setModal('vote'); }} onContextMenu={showContext} /> : <Auth onAuthenticated={setUser} notify={notify} />}
-    {user && <Dialogs type={modal} onClose={() => { setModal(null); setPrivateJoinRoom(null); setCreatedPrivateCode(null); }} setModal={setModal} user={user} people={roomState?.people || []} poll={roomState?.polls.find(poll => poll.id === selectedPollId)} privateJoinRoom={privateJoinRoom} createdPrivateCode={createdPrivateCode} onJoinPrivate={joinPrivate} onVote={vote} onCancelVote={cancelVote} notify={notify} onRoom={createRoom} onPoll={createPoll} onAvatarUpload={uploadAvatar} onAvatarDelete={deleteAvatar} profileActions={{ rename, unblock: id => post('/unblock', { targetId: id }) }} onAdminAction={adminAction} onReport={report} onBlock={block} onLogout={logout} />}
+    {loading ? <main className="empty-room loading-screen">Secret Room을 여는 중...</main> : user ? <Chat rooms={rooms} roomId={roomId} roomState={roomState} user={user} onJoin={join} onNewRoom={() => setModal('room')} onProfile={() => setModal('profile')} onAdmin={() => setModal('admin')} onLogout={logout} onLeave={() => leave()} onDeleteRoom={deleteRoom} onNewPoll={() => setModal('poll')} onViewCode={viewRoomCode} onPeople={() => setModal('people')} onMessage={submitMessage} onOpenPoll={id => { setSelectedPollId(id); setModal('vote'); }} onContextMenu={showContext} /> : <Auth onAuthenticated={setUser} notify={notify} />}
+    {user && <Dialogs type={modal} onClose={() => { setModal(null); setPrivateJoinRoom(null); setCreatedPrivateCode(null); }} setModal={setModal} user={user} people={roomState?.people || []} poll={roomState?.polls.find(poll => poll.id === selectedPollId)} privateJoinRoom={privateJoinRoom} createdPrivateCode={createdPrivateCode} onJoinPrivate={joinPrivate} onResetCode={resetRoomCode} onVote={vote} onCancelVote={cancelVote} notify={notify} onRoom={createRoom} onPoll={createPoll} onAvatarUpload={uploadAvatar} onAvatarDelete={deleteAvatar} profileActions={{ rename, unblock: id => post('/unblock', { targetId: id }) }} onAdminAction={adminAction} onReport={report} onBlock={block} onLogout={logout} />}
     {context && <div className="context-menu" style={{ left: context.x, top: context.y }} onClick={event => event.stopPropagation()}><button onClick={() => report(context.person.id)}>신고하기</button><button onClick={() => block(context.person.id)}>차단하기</button></div>}
     {toast && <div className="toast" role="status">{toast}</div>}
   </div>;

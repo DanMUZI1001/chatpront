@@ -14,8 +14,10 @@ function PrivateJoin({ room, onJoin }) {
   return <><h2>비공개 방 입장</h2><p>“{room?.title}”에 들어가려면 입장 코드를 입력하세요.</p><form onSubmit={async event => { event.preventDefault(); setBusy(true); try { await onJoin(new FormData(event.currentTarget).get('code')); } finally { setBusy(false); } }}><label>입장 코드<input name="code" minLength="4" maxLength="32" autoComplete="off" required autoFocus /></label><button className="primary" disabled={busy}>{busy ? '확인 중...' : '입장하기'}</button></form></>;
 }
 
-function PrivateCode({ room, notify }) {
-  return <><h2>비공개 방을 만들었습니다</h2><p>“{room?.title}”의 입장 코드입니다. 이 코드는 지금만 표시되니 공유하거나 보관해 주세요.</p><div className="private-code-display"><code>{room?.code}</code><button className="secondary" onClick={async () => { try { await navigator.clipboard.writeText(room.code); notify('입장 코드를 복사했습니다.'); } catch { notify('코드를 직접 선택해 복사해 주세요.'); } }}>복사</button></div></>;
+function PrivateCode({ room, notify, onResetCode }) {
+  const [busy, setBusy] = useState(false);
+  if (!room) return null;
+  return <><h2>{room.fromCreation ? '비공개 방을 만들었습니다' : '입장 코드'}</h2><p>{room.code ? `“${room.title}”의 입장 코드입니다. 초대할 사람에게만 공유해 주세요.` : `“${room.title}”은 이전에 만든 방이라 기존 코드를 다시 볼 수 없습니다. 새 코드를 발급하면 이전 코드는 사용할 수 없습니다.`}</p>{room.code ? <div className="private-code-display"><code>{room.code}</code><button className="secondary" onClick={async () => { try { await navigator.clipboard.writeText(room.code); notify('입장 코드를 복사했습니다.'); } catch { notify('코드를 직접 선택해 복사해 주세요.'); } }}>복사</button></div> : <button className="primary full" disabled={busy} onClick={async () => { setBusy(true); try { await onResetCode(); } finally { setBusy(false); } }}>{busy ? '발급 중...' : '새 코드 발급'}</button>}</>;
 }
 
 function PollForm({ onCreate }) {
@@ -108,7 +110,7 @@ function Account({ user, onProfile, onAdmin, onLogout }) {
 function Content({ type, ...props }) {
   if (type === 'room') return <RoomForm onCreate={props.onRoom} />;
   if (type === 'join-private') return <PrivateJoin room={props.privateJoinRoom} onJoin={props.onJoinPrivate} />;
-  if (type === 'private-code') return <PrivateCode room={props.createdPrivateCode} notify={props.notify} />;
+  if (type === 'private-code') return <PrivateCode room={props.createdPrivateCode} notify={props.notify} onResetCode={props.onResetCode} />;
   if (type === 'poll') return <PollForm onCreate={props.onPoll} />;
   if (type === 'vote') return <PollVote poll={props.poll} onVote={props.onVote} onCancelVote={props.onCancelVote} />;
   if (type === 'profile') return <Profile user={props.user} notify={props.notify} onRename={props.profileActions} onAvatarUpload={props.onAvatarUpload} onAvatarDelete={props.onAvatarDelete} />;
