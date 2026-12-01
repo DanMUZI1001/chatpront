@@ -65,6 +65,7 @@ export default function Auth({ onAuthenticated, notify }) {
         <label>{mode === 'reset' ? '새 비밀번호' : '비밀번호'}<input type="password" minLength={mode === 'login' ? undefined : 8} required autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder="8자 이상" value={password} onChange={e => setPassword(e.target.value)} /></label>
         {mode !== 'login' && <div><label>이메일 인증 코드<div className="inline-input"><input inputMode="numeric" maxLength="6" required placeholder="6자리 코드" value={code} onChange={e => setCode(e.target.value)} /><button type="button" className="secondary" onClick={sendCode}>코드 보내기</button></div></label><small>메일로 받은 코드는 10분 동안 유효합니다.</small></div>}
         <button className="primary full" disabled={busy}>{labels[mode][1]}</button>
+        {mode !== 'reset' && <small className="session-note">로그인 상태는 6시간 유지됩니다.</small>}
       </form>
     </section>
   </main>;

@@ -150,6 +150,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .auth-card input::placeholder, .modal input::placeholder, .modal textarea::placeholder, .message-form input::placeholder { color: #91a19e; }
 .auth-card input:focus, .modal input:focus, .modal textarea:focus { border-color: var(--gold); }
 .auth-card small { color: #a8b5af; }
+.auth-card .session-note { display: block; margin-top: 12px; text-align: center; }
 
 .sidebar {
   border-right: 1px solid #574d3d;
