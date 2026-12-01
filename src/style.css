@@ -44,3 +44,12 @@
 .poll-detail-actions .secondary{flex:none}
 .poll-detail .poll-privacy{margin:18px 0 0;color:#869da8;font-size:12px}
 @media(max-width:700px){.poll-strip{padding:8px 12px}.poll-card{min-width:190px;max-width:230px}.poll-detail-actions{flex-direction:column}.poll-detail-actions .secondary{width:100%}}
+
+.room-top,.room-summary{flex:none}
+.room-summary{min-height:49px;padding:7px 24px 7px 30px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #edf1f3;background:#f9fcfd}
+.room-summary-info{min-width:0;display:flex;align-items:center;gap:12px}
+.room-summary-info strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:#29495d}
+.room-summary-info span{flex:none;color:#7896a4;font-size:11px}
+.room-collapse-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;min-height:38px;padding:7px 11px;border:1px solid #dce8ed;border-radius:10px;background:#f5fafb;color:#467487;font-size:13px;font-weight:700}
+.room-collapse-button:hover{background:#eaf4f6;border-color:#bfd7df}
+@media(max-width:700px){.room-summary{padding:5px 12px;min-height:46px}.room-head{flex-wrap:wrap}.room-actions{flex-direction:row;flex-wrap:wrap}.room-collapse-button{min-height:32px;padding:6px 9px;font-size:12px}}
