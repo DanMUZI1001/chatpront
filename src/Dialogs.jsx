@@ -45,10 +45,11 @@ function PollVote({ poll, onVote, onCancelVote }) {
   </div>;
 }
 
-function Profile({ user, notify, onRename, onAvatarUpload, onAvatarDelete, onLogout, onClose }) {
+function Profile({ user, notify, onRename, onLevelDisplay, onAvatarUpload, onAvatarDelete, onLogout, onClose }) {
   const [blocks, setBlocks] = useState([]);
   const [blocksLoading, setBlocksLoading] = useState(true);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [levelBusy, setLevelBusy] = useState(false);
   useEffect(() => { request('/blocks').then(data => setBlocks(data.blocks)).catch(error => notify(error.message)).finally(() => setBlocksLoading(false)); }, []);
 
   async function uploadPhoto(event) {
@@ -86,6 +87,7 @@ function Profile({ user, notify, onRename, onAvatarUpload, onAvatarDelete, onLog
       <h2>내 프로필</h2>
       <p>Lv. {user.level} · 대화 {user.messages}회 · 닉네임 변경권 {user.renameTokens}장</p>
       <div className="avatar-editor"><Avatar id={user.id} nickname={user.nickname} avatarUpdatedAt={user.avatarUpdatedAt} className="avatar-large" /><div><strong>프로필 사진</strong><p>같은 방의 사람들에게 표시됩니다. 얼굴 사진 대신 그림도 사용할 수 있어요.</p><label className="avatar-file-label">{photoBusy ? '사진 처리 중...' : '사진 선택'}<input type="file" accept="image/png,image/jpeg,image/webp" disabled={photoBusy} onChange={uploadPhoto} /></label>{!!user.avatarUpdatedAt && <button type="button" className="text-button" disabled={photoBusy} onClick={onAvatarDelete}>사진 삭제</button>}</div></div>
+      <div className="profile-level-display"><label htmlFor="level-display">다른 사람에게 보이는 레벨</label><select id="level-display" value={user.levelDisplay == null ? 'actual' : String(user.levelDisplay)} disabled={levelBusy} onChange={async event => { setLevelBusy(true); try { await onLevelDisplay(event.target.value === 'actual' ? null : Number(event.target.value)); } finally { setLevelBusy(false); } }}><option value="actual">실제 레벨 공개 (자동)</option><option value="0">비공개</option>{Array.from({ length: user.level }, (_, index) => <option value={index + 1} key={index + 1}>Lv. {index + 1}로 표시</option>)}</select><p>자동 공개 외의 설정에서는 대화 횟수도 다른 사람에게 숨겨집니다.</p></div>
       <form onSubmit={async event => { event.preventDefault(); await onRename.rename(new FormData(event.currentTarget).get('nickname')); }}><label>새 닉네임<input name="nickname" minLength="2" maxLength="20" placeholder="새 닉네임" disabled={!user.renameTokens} required /></label><button className="primary" disabled={!user.renameTokens}>변경권 사용하기</button></form>
       <section className="profile-session"><h3>계정</h3><p>이 기기의 로그인 상태를 종료합니다.</p><button type="button" className="secondary" onClick={onLogout}>로그아웃</button></section>
     </section>
@@ -111,7 +113,7 @@ function Admin({ notify, onAdmin }) {
 
 function People({ people, user, onReport, onBlock }) {
   const [selected, setSelected] = useState(null);
-  return <><h2>참여자</h2><p>이 방에 있는 사람을 신고하거나 차단할 수 있습니다.</p><div>{people.map(person => <button key={person.id} className="person" onClick={() => person.id !== user.id && setSelected(person)}><Avatar id={person.id} nickname={person.nickname} avatarUpdatedAt={person.avatarUpdatedAt} /><span>{person.nickname} <small>Lv.{person.level}</small>{person.id === user.id ? ' · 나' : ''}</span></button>)}</div>{selected && <div className="person-actions"><p>{selected.nickname} 님</p><button className="secondary" onClick={() => onReport(selected.id)}>신고하기</button> <button className="secondary" onClick={() => onBlock(selected.id)}>차단하기</button></div>}</>;
+  return <><h2>참여자</h2><p>이 방에 있는 사람을 신고하거나 차단할 수 있습니다.</p><div>{people.map(person => <button key={person.id} className="person" onClick={() => person.id !== user.id && setSelected(person)}><Avatar id={person.id} nickname={person.nickname} avatarUpdatedAt={person.avatarUpdatedAt} /><span>{person.nickname} <small>{person.level == null ? '레벨 비공개' : `Lv.${person.level}`}</small>{person.id === user.id ? ' · 나' : ''}</span></button>)}</div>{selected && <div className="person-actions"><p>{selected.nickname} 님</p><button className="secondary" onClick={() => onReport(selected.id)}>신고하기</button> <button className="secondary" onClick={() => onBlock(selected.id)}>차단하기</button></div>}</>;
 }
 
 function Directory({ user, notify, onContextMenu }) {
@@ -131,7 +133,7 @@ function Directory({ user, notify, onContextMenu }) {
     return () => { clearTimeout(timer); controller.abort(); };
   }, [search, page, notify]);
 
-  return <><h2>사람들</h2><p>사용자 칸을 우클릭하면 프로필·신고·차단 메뉴가 열립니다.</p><label>닉네임 검색<input value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} maxLength="40" placeholder="닉네임을 입력하세요" /></label><p className="directory-count">{loading ? '목록을 불러오는 중...' : `${result.total}명`}</p><div className="directory-list">{!loading && result.users.length === 0 ? <p>찾은 사람이 없습니다.</p> : result.users.map(person => <div className={`directory-person ${person.id !== user.id ? 'directory-person--interactive' : ''}`} key={person.id} onContextMenu={event => person.id !== user.id && onContextMenu(event, person)}><Avatar id={person.id} nickname={person.nickname} avatarUpdatedAt={person.avatarUpdatedAt} /><div><strong>{person.nickname}{person.id === user.id ? ' · 나' : ''}</strong><span>Lv. {person.level} · 대화 {person.messages}회</span></div></div>)}</div><div className="directory-pages"><button className="secondary" disabled={loading || page === 0} onClick={() => setPage(current => current - 1)}>이전</button><span>{page + 1} / {Math.max(1, Math.ceil(result.total / 50))}</span><button className="secondary" disabled={loading || (page + 1) * 50 >= result.total} onClick={() => setPage(current => current + 1)}>다음</button></div></>;
+  return <><h2>사람들</h2><p>사용자 칸을 우클릭하면 프로필·신고·차단 메뉴가 열립니다.</p><label>닉네임 검색<input value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} maxLength="40" placeholder="닉네임을 입력하세요" /></label><p className="directory-count">{loading ? '목록을 불러오는 중...' : `${result.total}명`}</p><div className="directory-list">{!loading && result.users.length === 0 ? <p>찾은 사람이 없습니다.</p> : result.users.map(person => <div className={`directory-person ${person.id !== user.id ? 'directory-person--interactive' : ''}`} key={person.id} onContextMenu={event => person.id !== user.id && onContextMenu(event, person)}><Avatar id={person.id} nickname={person.nickname} avatarUpdatedAt={person.avatarUpdatedAt} /><div><strong>{person.nickname}{person.id === user.id ? ' · 나' : ''}</strong><span>{person.level == null ? '레벨 비공개' : `Lv. ${person.level}`}{person.messages == null ? '' : ` · 대화 ${person.messages}회`}</span></div></div>)}</div><div className="directory-pages"><button className="secondary" disabled={loading || page === 0} onClick={() => setPage(current => current - 1)}>이전</button><span>{page + 1} / {Math.max(1, Math.ceil(result.total / 50))}</span><button className="secondary" disabled={loading || (page + 1) * 50 >= result.total} onClick={() => setPage(current => current + 1)}>다음</button></div></>;
 }
 
 function MemberProfile({ id }) {
@@ -150,7 +152,7 @@ function MemberProfile({ id }) {
   }, [id]);
 
   if (!profile) return <><h2>상대방 프로필</h2><p>{error || '프로필을 불러오는 중...'}</p></>;
-  return <div className="member-profile"><span className="eyebrow">공개 프로필</span><h2>{profile.nickname}</h2><button type="button" className={`member-photo-button ${expanded ? 'expanded' : ''}`} disabled={!profile.avatarUpdatedAt} aria-label={expanded ? '프로필 사진 작게 보기' : '프로필 사진 크게 보기'} onClick={() => setExpanded(value => !value)}><Avatar id={profile.id} nickname={profile.nickname} avatarUpdatedAt={profile.avatarUpdatedAt} /><span>{profile.avatarUpdatedAt ? expanded ? '사진 작게 보기' : '사진 클릭해서 크게 보기' : '등록한 프로필 사진이 없습니다.'}</span></button>{!expanded && <div className="member-profile-stats"><div><small>레벨</small><strong>Lv. {profile.level}</strong></div><div><small>대화</small><strong>{profile.messages}회</strong></div></div>}</div>;
+  return <div className="member-profile"><span className="eyebrow">공개 프로필</span><h2>{profile.nickname}</h2><button type="button" className={`member-photo-button ${expanded ? 'expanded' : ''}`} disabled={!profile.avatarUpdatedAt} aria-label={expanded ? '프로필 사진 작게 보기' : '프로필 사진 크게 보기'} onClick={() => setExpanded(value => !value)}><Avatar id={profile.id} nickname={profile.nickname} avatarUpdatedAt={profile.avatarUpdatedAt} /><span>{profile.avatarUpdatedAt ? expanded ? '사진 작게 보기' : '사진 클릭해서 크게 보기' : '등록한 프로필 사진이 없습니다.'}</span></button>{!expanded && <div className="member-profile-stats"><div><small>레벨</small><strong>{profile.level == null ? '비공개' : `Lv. ${profile.level}`}</strong></div><div><small>대화</small><strong>{profile.messages == null ? '비공개' : `${profile.messages}회`}</strong></div></div>}</div>;
 }
 
 function Account({ user, onProfile, onAdmin, onLogout }) {
@@ -163,7 +165,7 @@ function Content({ type, ...props }) {
   if (type === 'private-code') return <PrivateCode room={props.createdPrivateCode} notify={props.notify} onResetCode={props.onResetCode} />;
   if (type === 'poll') return <PollForm onCreate={props.onPoll} />;
   if (type === 'vote') return <PollVote poll={props.poll} onVote={props.onVote} onCancelVote={props.onCancelVote} />;
-  if (type === 'profile') return <Profile user={props.user} notify={props.notify} onRename={props.profileActions} onAvatarUpload={props.onAvatarUpload} onAvatarDelete={props.onAvatarDelete} onLogout={props.onLogout} onClose={props.onClose} />;
+  if (type === 'profile') return <Profile user={props.user} notify={props.notify} onRename={props.profileActions} onLevelDisplay={props.onLevelDisplay} onAvatarUpload={props.onAvatarUpload} onAvatarDelete={props.onAvatarDelete} onLogout={props.onLogout} onClose={props.onClose} />;
   if (type === 'admin') return <Admin notify={props.notify} onAdmin={props.onAdminAction} />;
   if (type === 'people') return <People people={props.people} user={props.user} onReport={props.onReport} onBlock={props.onBlock} />;
   if (type === 'directory') return <Directory user={props.user} notify={props.notify} onContextMenu={props.onDirectoryContextMenu} />;

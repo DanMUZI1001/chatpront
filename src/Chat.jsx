@@ -68,7 +68,7 @@ function Conversation({ rooms, roomId, roomState, user, onJoin, onLeave, onDelet
 }
 
 function PeoplePanel({ people, user, onContextMenu }) {
-  return <aside className="people-panel"><div className="people-title"><span className="eyebrow">함께 있는 사람들</span><h2>참여자 <span>{people.length}</span></h2></div><div className="people-list">{people.map(person => <button key={person.id} className="person" onContextMenu={event => onContextMenu(event, person)}><Avatar id={person.id} nickname={person.nickname} avatarUpdatedAt={person.avatarUpdatedAt} /><span>{person.nickname} <small>Lv.{person.level}</small>{person.id === user.id ? ' · 나' : ''}</span></button>)}</div><p className="people-hint">이름을 우클릭하면 프로필·신고·차단 메뉴가 열립니다.</p></aside>;
+  return <aside className="people-panel"><div className="people-title"><span className="eyebrow">함께 있는 사람들</span><h2>참여자 <span>{people.length}</span></h2></div><div className="people-list">{people.map(person => <button key={person.id} className="person" onContextMenu={event => onContextMenu(event, person)}><Avatar id={person.id} nickname={person.nickname} avatarUpdatedAt={person.avatarUpdatedAt} /><span>{person.nickname} <small>{person.level == null ? '레벨 비공개' : `Lv.${person.level}`}</small>{person.id === user.id ? ' · 나' : ''}</span></button>)}</div><p className="people-hint">이름을 우클릭하면 프로필·신고·차단 메뉴가 열립니다.</p></aside>;
 }
 
 export default function Chat(props) {
