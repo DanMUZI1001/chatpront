@@ -206,7 +206,7 @@ function App() {
   }
 
   async function deletePoll(pollId) {
-    if (!window.confirm('이 투표와 채팅에 올라간 결과를 삭제할까요?')) return;
+    if (!window.confirm('투표를 종료하고 목록에서 삭제할까요? 결과는 채팅에 남습니다.')) return;
     try { await request(`/polls/${pollId}`, { method: 'DELETE' }); localChange.current++; setSelectedPollId(null); setModal(null); await refreshRoom(roomId); notify('투표를 삭제했습니다.'); }
     catch (error) { notify(error.message); }
   }
