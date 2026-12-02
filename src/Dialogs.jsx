@@ -103,7 +103,7 @@ function People({ people, user, onReport, onBlock }) {
   return <><h2>참여자</h2><p>이 방에 있는 사람을 신고하거나 차단할 수 있습니다.</p><div>{people.map(person => <button key={person.id} className="person" onClick={() => person.id !== user.id && setSelected(person)}><Avatar id={person.id} nickname={person.nickname} avatarUpdatedAt={person.avatarUpdatedAt} /><span>{person.nickname} <small>Lv.{person.level}</small>{person.id === user.id ? ' · 나' : ''}</span></button>)}</div>{selected && <div className="person-actions"><p>{selected.nickname} 님</p><button className="secondary" onClick={() => onReport(selected.id)}>신고하기</button> <button className="secondary" onClick={() => onBlock(selected.id)}>차단하기</button></div>}</>;
 }
 
-function Directory({ user, notify }) {
+function Directory({ user, notify, onContextMenu }) {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(0);
   const [result, setResult] = useState({ users: [], total: 0 });
@@ -120,7 +120,7 @@ function Directory({ user, notify }) {
     return () => { clearTimeout(timer); controller.abort(); };
   }, [search, page, notify]);
 
-  return <><h2>사람들</h2><p>가입한 사람의 닉네임과 프로필, 레벨을 볼 수 있습니다.</p><label>닉네임 검색<input value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} maxLength="40" placeholder="닉네임을 입력하세요" /></label><p className="directory-count">{loading ? '목록을 불러오는 중...' : `${result.total}명`}</p><div className="directory-list">{!loading && result.users.length === 0 ? <p>찾은 사람이 없습니다.</p> : result.users.map(person => <div className="directory-person" key={person.id}><Avatar id={person.id} nickname={person.nickname} avatarUpdatedAt={person.avatarUpdatedAt} /><div><strong>{person.nickname}{person.id === user.id ? ' · 나' : ''}</strong><span>Lv. {person.level} · 대화 {person.messages}회</span></div></div>)}</div><div className="directory-pages"><button className="secondary" disabled={loading || page === 0} onClick={() => setPage(current => current - 1)}>이전</button><span>{page + 1} / {Math.max(1, Math.ceil(result.total / 50))}</span><button className="secondary" disabled={loading || (page + 1) * 50 >= result.total} onClick={() => setPage(current => current + 1)}>다음</button></div></>;
+  return <><h2>사람들</h2><p>닉네임을 우클릭하면 신고하거나 차단할 수 있습니다.</p><label>닉네임 검색<input value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} maxLength="40" placeholder="닉네임을 입력하세요" /></label><p className="directory-count">{loading ? '목록을 불러오는 중...' : `${result.total}명`}</p><div className="directory-list">{!loading && result.users.length === 0 ? <p>찾은 사람이 없습니다.</p> : result.users.map(person => <div className="directory-person" key={person.id}><Avatar id={person.id} nickname={person.nickname} avatarUpdatedAt={person.avatarUpdatedAt} /><div><strong onContextMenu={event => person.id !== user.id && onContextMenu(event, person)}>{person.nickname}{person.id === user.id ? ' · 나' : ''}</strong><span>Lv. {person.level} · 대화 {person.messages}회</span></div></div>)}</div><div className="directory-pages"><button className="secondary" disabled={loading || page === 0} onClick={() => setPage(current => current - 1)}>이전</button><span>{page + 1} / {Math.max(1, Math.ceil(result.total / 50))}</span><button className="secondary" disabled={loading || (page + 1) * 50 >= result.total} onClick={() => setPage(current => current + 1)}>다음</button></div></>;
 }
 
 function Account({ user, onProfile, onAdmin, onLogout }) {
@@ -136,7 +136,7 @@ function Content({ type, ...props }) {
   if (type === 'profile') return <Profile user={props.user} notify={props.notify} onRename={props.profileActions} onAvatarUpload={props.onAvatarUpload} onAvatarDelete={props.onAvatarDelete} />;
   if (type === 'admin') return <Admin notify={props.notify} onAdmin={props.onAdminAction} />;
   if (type === 'people') return <People people={props.people} user={props.user} onReport={props.onReport} onBlock={props.onBlock} />;
-  if (type === 'directory') return <Directory user={props.user} notify={props.notify} />;
+  if (type === 'directory') return <Directory user={props.user} notify={props.notify} onContextMenu={props.onDirectoryContextMenu} />;
   if (type === 'account') return <Account user={props.user} onProfile={() => props.setModal('profile')} onAdmin={() => props.setModal('admin')} onLogout={props.onLogout} />;
   return null;
 }
