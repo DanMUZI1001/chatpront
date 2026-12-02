@@ -21,7 +21,29 @@ function PrivateCode({ room, notify, onResetCode }) {
 }
 
 function PollForm({ onCreate }) {
-  return <><h2>익명 투표 만들기</h2><p>투표한 사람의 이름은 표시되지 않습니다.</p><form onSubmit={async event => { event.preventDefault(); const data = new FormData(event.currentTarget); await onCreate({ question: data.get('question'), options: String(data.get('options')).split('\n'), durationMinutes: Number(data.get('hours')) * 60 + Number(data.get('minutes')) }); }}><label>질문<input name="question" maxLength="120" required placeholder="무엇을 정할까요?" /></label><label>선택지 <small>(한 줄에 하나, 2~6개)</small><textarea name="options" required placeholder={'첫 번째 선택지\n두 번째 선택지'} /></label><div className="poll-duration"><label>마감까지 시간<input name="hours" type="number" min="0" max="168" step="1" defaultValue="24" required /></label><label>분<input name="minutes" type="number" min="0" max="59" step="1" defaultValue="0" required /></label></div><p className="poll-duration-hint">1분부터 7일까지 설정할 수 있습니다.</p><button className="primary">투표 만들기</button></form></>;
+  const [duration, setDuration] = useState({ days: 1, hours: 0, minutes: 0 });
+  const [durationError, setDurationError] = useState('');
+
+  function updateDuration(unit, raw) {
+    setDuration(current => {
+      if (raw === '') return { ...current, [unit]: '' };
+      const value = Number(raw);
+      if (!Number.isInteger(value) || value < 0) return current;
+      if (unit === 'days') return { ...current, days: value };
+      if (unit === 'hours') return { ...current, days: Number(current.days || 0) + Math.floor(value / 24), hours: value % 24 };
+      const hours = Number(current.hours || 0) + Math.floor(value / 60);
+      return { days: Number(current.days || 0) + Math.floor(hours / 24), hours: hours % 24, minutes: value % 60 };
+    });
+    setDurationError('');
+  }
+
+  const durationMinutes = Number(duration.days || 0) * 1440 + Number(duration.hours || 0) * 60 + Number(duration.minutes || 0);
+  return <><h2>익명 투표 만들기</h2><p>투표한 사람의 이름은 표시되지 않습니다.</p><form onSubmit={async event => {
+    event.preventDefault();
+    if (durationMinutes < 1 || durationMinutes > 10080) { setDurationError('마감 시간은 1분부터 7일까지 설정해 주세요.'); return; }
+    const data = new FormData(event.currentTarget);
+    await onCreate({ question: data.get('question'), options: String(data.get('options')).split('\n'), durationMinutes });
+  }}><label>질문<input name="question" maxLength="120" required placeholder="무엇을 정할까요?" /></label><label>선택지 <small>(한 줄에 하나, 2~6개)</small><textarea name="options" required placeholder={'첫 번째 선택지\n두 번째 선택지'} /></label><div className="poll-duration"><label>일<input name="days" type="number" min="0" max="7" step="1" value={duration.days} onChange={event => updateDuration('days', event.target.value)} required /></label><label>시간<input name="hours" type="number" min="0" step="1" value={duration.hours} onChange={event => updateDuration('hours', event.target.value)} required /></label><label>분<input name="minutes" type="number" min="0" step="1" value={duration.minutes} onChange={event => updateDuration('minutes', event.target.value)} required /></label></div><p className="poll-duration-hint">마감까지 {duration.days || 0}일 {String(duration.hours || 0).padStart(2, '0')}시간 {String(duration.minutes || 0).padStart(2, '0')}분 · 1분부터 7일까지 설정할 수 있습니다.</p>{durationError && <p className="poll-duration-error" role="alert">{durationError}</p>}<button className="primary">투표 만들기</button></form></>;
 }
 
 function PollVote({ poll, user, onVote, onCancelVote, onClosePoll, onDeletePoll }) {

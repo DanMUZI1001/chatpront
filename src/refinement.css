@@ -127,8 +127,9 @@ button:disabled { cursor: not-allowed; }
 .profile-block-row .secondary { min-height: 36px; }
 .poll-choice { border-radius: var(--radius); }
 .poll-detail-actions { gap: 8px; }
-.poll-duration { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.poll-duration { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .poll-duration-hint { margin: 7px 0 0; font-size: 12px; }
+.poll-duration-error { margin: 7px 0 0; color: #f4b3ae; font-size: 12px; }
 .poll-manage-actions { display: flex; gap: 8px; margin-top: 16px; }
 .poll-manage-actions .secondary { flex: 1; }
 .poll-delete-button { color: #f4d0ce; border: 1px solid #9b5558; }
