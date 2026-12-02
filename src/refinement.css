@@ -127,6 +127,15 @@ button:disabled { cursor: not-allowed; }
 .profile-block-row .secondary { min-height: 36px; }
 .poll-choice { border-radius: var(--radius); }
 .poll-detail-actions { gap: 8px; }
+.poll-duration { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.poll-duration-hint { margin: 7px 0 0; font-size: 12px; }
+.poll-manage-actions { display: flex; gap: 8px; margin-top: 16px; }
+.poll-manage-actions .secondary { flex: 1; }
+.poll-delete-button { color: #f4d0ce; border: 1px solid #9b5558; }
+.poll-result-message { align-self: center; width: min(560px, 100%); padding: 14px 17px; border: 1px solid #8b7753; border-radius: var(--radius); color: var(--paper); background: #253332; box-shadow: 0 8px 24px #0003; }
+.poll-result-message strong { display: block; margin-bottom: 7px; color: var(--gold-light); font-size: 13px; }
+.poll-result-message div { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.poll-result-message time { display: block; margin-top: 8px; color: var(--muted); font-size: 11px; text-align: right; }
 .context-menu { border-radius: var(--radius); }
 .toast { border-radius: var(--radius); }
 

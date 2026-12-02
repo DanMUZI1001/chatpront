@@ -21,10 +21,10 @@ function PrivateCode({ room, notify, onResetCode }) {
 }
 
 function PollForm({ onCreate }) {
-  return <><h2>익명 투표 만들기</h2><p>투표한 사람의 이름은 표시되지 않습니다.</p><form onSubmit={async event => { event.preventDefault(); const data = new FormData(event.currentTarget); await onCreate({ question: data.get('question'), options: String(data.get('options')).split('\n'), hours: Number(data.get('hours')) }); }}><label>질문<input name="question" maxLength="120" required placeholder="무엇을 정할까요?" /></label><label>선택지 <small>(한 줄에 하나, 2~6개)</small><textarea name="options" required placeholder={'첫 번째 선택지\n두 번째 선택지'} /></label><label>마감까지 시간<input name="hours" type="number" min="1" max="168" defaultValue="24" /></label><button className="primary">투표 만들기</button></form></>;
+  return <><h2>익명 투표 만들기</h2><p>투표한 사람의 이름은 표시되지 않습니다.</p><form onSubmit={async event => { event.preventDefault(); const data = new FormData(event.currentTarget); await onCreate({ question: data.get('question'), options: String(data.get('options')).split('\n'), durationMinutes: Number(data.get('hours')) * 60 + Number(data.get('minutes')) }); }}><label>질문<input name="question" maxLength="120" required placeholder="무엇을 정할까요?" /></label><label>선택지 <small>(한 줄에 하나, 2~6개)</small><textarea name="options" required placeholder={'첫 번째 선택지\n두 번째 선택지'} /></label><div className="poll-duration"><label>마감까지 시간<input name="hours" type="number" min="0" max="168" step="1" defaultValue="24" required /></label><label>분<input name="minutes" type="number" min="0" max="59" step="1" defaultValue="0" required /></label></div><p className="poll-duration-hint">1분부터 7일까지 설정할 수 있습니다.</p><button className="primary">투표 만들기</button></form></>;
 }
 
-function PollVote({ poll, onVote, onCancelVote }) {
+function PollVote({ poll, user, onVote, onCancelVote, onClosePoll, onDeletePoll }) {
   const [choice, setChoice] = useState(poll?.selectedOption ?? null);
   if (!poll) return <p>투표를 불러오는 중입니다.</p>;
   const closed = poll.closesAt <= Date.now();
@@ -41,6 +41,7 @@ function PollVote({ poll, onVote, onCancelVote }) {
       </button>)}
     </div>
     {!closed && <div className="poll-detail-actions"><button className="primary" disabled={choice === null || choice === poll.selectedOption} onClick={() => onVote(poll.id, choice)}>{poll.voted ? '투표 변경하기' : '투표하기'}</button>{poll.voted && <button className="secondary" onClick={() => onCancelVote(poll.id).then(ok => { if (ok) setChoice(null); })}>내 투표 취소</button>}</div>}
+    {poll.creatorId === user.id && <div className="poll-manage-actions">{!closed && <button type="button" className="secondary" onClick={() => onClosePoll(poll.id)}>지금 마감</button>}<button type="button" className="secondary poll-delete-button" onClick={() => onDeletePoll(poll.id)}>투표 삭제</button></div>}
     <p className="poll-privacy">누가 어떤 선택지를 골랐는지는 다른 참여자에게 표시되지 않습니다.</p>
   </div>;
 }
@@ -164,7 +165,7 @@ function Content({ type, ...props }) {
   if (type === 'join-private') return <PrivateJoin room={props.privateJoinRoom} onJoin={props.onJoinPrivate} />;
   if (type === 'private-code') return <PrivateCode room={props.createdPrivateCode} notify={props.notify} onResetCode={props.onResetCode} />;
   if (type === 'poll') return <PollForm onCreate={props.onPoll} />;
-  if (type === 'vote') return <PollVote poll={props.poll} onVote={props.onVote} onCancelVote={props.onCancelVote} />;
+  if (type === 'vote') return <PollVote poll={props.poll} user={props.user} onVote={props.onVote} onCancelVote={props.onCancelVote} onClosePoll={props.onClosePoll} onDeletePoll={props.onDeletePoll} />;
   if (type === 'profile') return <Profile user={props.user} notify={props.notify} onRename={props.profileActions} onLevelDisplay={props.onLevelDisplay} onAvatarUpload={props.onAvatarUpload} onAvatarDelete={props.onAvatarDelete} onLogout={props.onLogout} onClose={props.onClose} />;
   if (type === 'admin') return <Admin notify={props.notify} onAdmin={props.onAdminAction} />;
   if (type === 'people') return <People people={props.people} user={props.user} onReport={props.onReport} onBlock={props.onBlock} />;

@@ -199,6 +199,18 @@ function App() {
     catch (error) { notify(error.message); return false; }
   }
 
+  async function closePoll(pollId) {
+    if (!window.confirm('이 투표를 지금 마감하고 결과를 채팅에 올릴까요?')) return;
+    try { await post(`/polls/${pollId}/close`); localChange.current++; await refreshRoom(roomId); notify('투표를 마감했습니다.'); }
+    catch (error) { notify(error.message); }
+  }
+
+  async function deletePoll(pollId) {
+    if (!window.confirm('이 투표와 채팅에 올라간 결과를 삭제할까요?')) return;
+    try { await request(`/polls/${pollId}`, { method: 'DELETE' }); localChange.current++; setSelectedPollId(null); setModal(null); await refreshRoom(roomId); notify('투표를 삭제했습니다.'); }
+    catch (error) { notify(error.message); }
+  }
+
   async function createRoom(data) {
     try {
       const result = await post('/rooms', data);
@@ -283,7 +295,7 @@ function App() {
   return <div className={`shell ${user ? 'chat-shell' : ''}`} onClick={() => context && setContext(null)}>
     <header className="topbar"><div className="brand"><span className="brand-mark" aria-hidden="true">SR</span><span className="brand-name">Secret Room</span><span className="brand-sub">PRIVATE CHAT</span></div>{user && <div className="top-actions"><button className="top-directory" onClick={() => setModal('directory')}>사람들</button><button className="top-user" aria-label="계정 메뉴" onClick={() => setModal('account')}>{user.nickname} · Lv. {user.level}</button></div>}</header>
     {loading ? <main className="empty-room loading-screen">Secret Room을 여는 중...</main> : user ? <Chat rooms={rooms} roomId={roomId} roomState={roomState} user={user} onJoin={join} onNewRoom={() => setModal('room')} onProfile={() => setModal('profile')} onAdmin={() => setModal('admin')} onLogout={logout} onLeave={() => leave()} onDeleteRoom={deleteRoom} onNewPoll={() => setModal('poll')} onViewCode={viewRoomCode} onPeople={() => setModal('people')} onMessage={submitMessage} onOpenPoll={id => { setSelectedPollId(id); setModal('vote'); }} onContextMenu={showContext} /> : <Auth onAuthenticated={setUser} notify={notify} />}
-    {user && <Dialogs type={modal} onClose={() => { setModal(null); setSelectedProfileId(null); setPrivateJoinRoom(null); setCreatedPrivateCode(null); }} setModal={setModal} user={user} profileId={selectedProfileId} people={roomState?.people || []} poll={roomState?.polls.find(poll => poll.id === selectedPollId)} privateJoinRoom={privateJoinRoom} createdPrivateCode={createdPrivateCode} onJoinPrivate={joinPrivate} onResetCode={resetRoomCode} onVote={vote} onCancelVote={cancelVote} notify={notify} onRoom={createRoom} onPoll={createPoll} onAvatarUpload={uploadAvatar} onAvatarDelete={deleteAvatar} onLevelDisplay={updateLevelDisplay} profileActions={{ rename, unblock: id => post('/unblock', { targetId: id }) }} onAdminAction={adminAction} onReport={report} onBlock={block} onDirectoryContextMenu={(event, person) => showContext(event, person, 'directory')} onLogout={logout} />}
+    {user && <Dialogs type={modal} onClose={() => { setModal(null); setSelectedProfileId(null); setPrivateJoinRoom(null); setCreatedPrivateCode(null); }} setModal={setModal} user={user} profileId={selectedProfileId} people={roomState?.people || []} poll={roomState?.polls.find(poll => poll.id === selectedPollId)} privateJoinRoom={privateJoinRoom} createdPrivateCode={createdPrivateCode} onJoinPrivate={joinPrivate} onResetCode={resetRoomCode} onVote={vote} onCancelVote={cancelVote} onClosePoll={closePoll} onDeletePoll={deletePoll} notify={notify} onRoom={createRoom} onPoll={createPoll} onAvatarUpload={uploadAvatar} onAvatarDelete={deleteAvatar} onLevelDisplay={updateLevelDisplay} profileActions={{ rename, unblock: id => post('/unblock', { targetId: id }) }} onAdminAction={adminAction} onReport={report} onBlock={block} onDirectoryContextMenu={(event, person) => showContext(event, person, 'directory')} onLogout={logout} />}
     {context && <div className="context-menu" style={{ left: context.x, top: context.y }} onClick={event => event.stopPropagation()}><button onClick={() => { setSelectedProfileId(context.person.id); setModal('member-profile'); setContext(null); }}>프로필 보기</button><button onClick={() => report(context.person.id, context.source === 'directory' ? null : roomId)}>신고하기</button><button onClick={() => block(context.person.id)}>차단하기</button></div>}
     {toast && <div className="toast" role="status">{toast}</div>}
   </div>;
