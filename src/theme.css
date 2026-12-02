@@ -160,6 +160,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   background: linear-gradient(165deg, #1c292e, #121e24 60%);
 }
 .sidebar-head { border-bottom: 1px solid #37454a; }
+.app.app-sidebar-collapsed { grid-template-columns: 64px minmax(0,1fr) 246px; }
+.sidebar-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.sidebar-title-row h1 { margin-right: 0; }
+.sidebar-collapse-toggle { display: grid; place-items: center; flex: none; width: 32px; height: 32px; margin-top: 8px; border: 1px solid #77674c; border-radius: 6px; color: var(--gold-light); background: #273330; font-size: 28px; line-height: 1; cursor: pointer; }
+.sidebar-collapse-toggle:hover { border-color: var(--gold); background: #35413b; }
+.sidebar.sidebar-collapsed .sidebar-head { display: flex; justify-content: center; padding: 16px 8px; }
+.sidebar.sidebar-collapsed .sidebar-collapse-toggle { margin-top: 0; }
 .sidebar-head h1, .people-title h2 { color: var(--paper); font-family: 'Noto Serif KR', serif; font-weight: 600; }
 .sidebar-head h1 span, .people-title h2 span { color: var(--gold); }
 .room-list { padding-top: 9px; }
@@ -315,7 +322,15 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .context-menu button:hover { background: #3a463e; }
 .toast { border: 1px solid #a88450; border-radius: 6px; color: #f5e6c7; background: #26332f; }
 
+@media (max-width: 1050px) {
+  .app.app-sidebar-collapsed { grid-template-columns: 58px minmax(0,1fr); }
+}
+
 @media (max-width: 700px) {
+  .app.app-sidebar-collapsed { grid-template-columns: 1fr; grid-template-rows: 52px minmax(0,1fr); }
+  .sidebar.sidebar-collapsed .sidebar-head { padding: 5px 8px; }
+  .sidebar-title-row { align-items: center; }
+  .sidebar-collapse-toggle { margin-top: 0; }
   .top-actions { gap: 8px; }
   .top-directory { padding: 7px 9px; font-size: 12px; }
   .brand-sub { display: none; }
