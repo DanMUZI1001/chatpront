@@ -110,7 +110,7 @@ button:disabled { cursor: not-allowed; }
 .profile-session h3 { margin: 0 0 5px; color: var(--paper); font-size: 16px; }
 .profile-session p { margin: 0 0 14px; font-size: 12px; }
 .profile-session .secondary { width: 100%; }
-.modal.profile-modal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, 260px); align-items: start; gap: 14px; width: min(850px, 100%); padding: 0; overflow: visible; border: 0; background: transparent; box-shadow: none; }
+.modal.profile-modal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, 260px); align-items: start; gap: 14px; width: min(850px, 100%); padding: 0; overflow: visible; border: 0; background: transparent; box-shadow: none; transform: translateX(clamp(0px, calc((100vw - 890px) / 2), 137px)); }
 .profile-main-panel, .profile-block-panel { position: relative; min-width: 0; max-height: 90vh; overflow: auto; padding: 28px; border: 1px solid #a48759; border-radius: 10px; background: linear-gradient(150deg, #233035, #172126); box-shadow: 0 30px 90px #0009; }
 .profile-block-panel { min-height: 220px; padding: 23px 20px; }
 .profile-block-panel h2 { margin: 0 0 9px; font-size: 20px; }
