@@ -1,0 +1,127 @@
+:root {
+  --surface: #1b292d;
+  --surface-raised: #263431;
+  --field: #101b20;
+  --line: #4d5853;
+  --line-warm: #78674b;
+  --radius: 8px;
+  --control-height: 42px;
+}
+
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+.primary, .secondary, .top-directory, .top-user, .room-collapse-button {
+  min-height: var(--control-height);
+  border-radius: var(--radius);
+  font-size: 13px;
+  line-height: 1.25;
+}
+.primary { box-shadow: inset 0 1px #fff5, 0 3px 10px #0003; }
+.secondary { background: var(--surface-raised); border-color: var(--line-warm); }
+.topbar { padding-inline: 28px; }
+.top-actions { gap: 10px; }
+.top-directory { padding: 8px 14px; }
+.top-user { max-width: 180px; overflow: hidden; padding: 8px 10px; border: 1px solid transparent; border-radius: var(--radius); background: transparent; text-overflow: ellipsis; white-space: nowrap; }
+.top-user:hover { border-color: var(--line); background: #ffffff0a; }
+.brand-sub { margin-left: 3px; }
+
+.auth-card, .modal { border-radius: 10px; }
+.auth-card { padding: 30px; }
+.tabs { gap: 0; margin-bottom: 25px; }
+.tab { min-height: 43px; padding: 10px 12px 13px; font-size: 13px; }
+.auth-card h2, .modal h2 { line-height: 1.4; }
+.auth-card label, .modal label { margin: 16px 0 0; font-size: 13px; line-height: 1.5; }
+.auth-card input, .modal input, .modal textarea {
+  min-height: 44px;
+  margin-top: 7px;
+  padding: 10px 13px;
+  border-radius: var(--radius);
+  background: var(--field);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.auth-card input:disabled, .modal input:disabled { opacity: .55; }
+.modal input[type='checkbox'], .modal input[type='radio'] { min-height: 0; width: 18px; height: 18px; margin: 0; padding: 0; }
+.modal input[type='file'] { min-height: 0; margin: 0; padding: 0; }
+.auth-card form > .primary, .modal form > .primary { min-height: 44px; margin-top: 20px; }
+.inline-input { align-items: flex-end; gap: 8px; }
+.inline-input .secondary { min-height: 44px; margin-top: 7px; white-space: nowrap; }
+.auth-card small, .modal small { line-height: 1.5; }
+
+.sidebar-head { padding: 28px 20px 18px; }
+.sidebar-head h1 { margin: 10px 0 19px; line-height: 1.35; }
+.sidebar-head .primary { min-height: 44px; }
+.room-list { padding: 10px 12px 16px; }
+.room-item { min-height: 70px; margin: 4px 0; padding: 12px 14px; border-radius: var(--radius); transition: background .18s ease, border-color .18s ease; }
+.room-item small { margin-top: 5px; line-height: 1.4; }
+#level-card { padding: 14px; border-radius: var(--radius); }
+.sidebar-foot { padding: 18px 20px; gap: 3px; }
+.sidebar-foot .text-button { min-height: 34px; padding: 5px 2px; text-align: left; }
+
+.room-browser-heading { border-bottom-color: var(--line-warm); }
+.room-browser-list { padding-top: 26px; }
+.room-browser-grid { gap: 12px; }
+.room-browser-card { min-height: 122px; padding: 18px; border-radius: var(--radius); box-shadow: 0 5px 18px #0003; }
+.room-browser-card:hover { transform: translateY(-1px); }
+.room-browser-copy small { margin: 7px 0 13px; }
+.room-browser-empty { border-radius: var(--radius); }
+
+.room-head { padding: 23px 28px; }
+.room-head h2 { line-height: 1.4; }
+.room-actions { gap: 8px; }
+.room-actions .secondary, .room-actions .room-collapse-button, .room-summary .room-collapse-button { min-height: 38px; padding: 8px 12px; border-radius: 7px; }
+.room-summary { padding-inline: 28px; }
+.poll-strip { gap: 10px; padding: 12px 28px; }
+.poll-card { min-height: 72px; padding: 12px 14px; border-radius: var(--radius); }
+.messages { gap: 13px; padding: 20px 28px; }
+.bubble { padding: 10px 13px; border-radius: 3px 9px 9px 9px; box-shadow: 0 3px 10px #0002; line-height: 1.55; }
+.message.mine .bubble { border-radius: 9px 3px 9px 9px; }
+.message-form { gap: 9px; padding: 13px 20px; }
+.message-form input { min-height: 44px; padding: 10px 14px; border-radius: var(--radius); }
+.message-form .primary { min-height: 44px; }
+.people-title { padding: 28px 18px 15px; }
+.person { min-height: 50px; border-radius: var(--radius); }
+.people-hint { line-height: 1.5; }
+
+.modal { padding: 28px; }
+.modal h2 { margin-right: 30px; }
+.modal p { margin-block: 8px 15px; }
+.modal-close { top: 13px; right: 15px; width: 34px; height: 34px; border-radius: 6px; line-height: 1; }
+.modal-close:hover { background: #ffffff0c; }
+.modal .row { min-height: 56px; gap: 12px; }
+.modal .row .secondary, .person-actions .secondary, .directory-pages .secondary { min-height: 36px; padding: 7px 11px; }
+.directory-person { min-height: 62px; }
+.poll-choice { border-radius: var(--radius); }
+.poll-detail-actions { gap: 8px; }
+.context-menu { border-radius: var(--radius); }
+.toast { border-radius: var(--radius); }
+
+@media (max-width: 700px) {
+  .topbar { padding-inline: 14px; }
+  .brand { gap: 7px; }
+  .brand-name { font-size: 17px; }
+  .top-actions { gap: 4px; }
+  .top-directory, .top-user { min-height: 34px; padding: 7px 8px; font-size: 11px; }
+  .top-user { max-width: 106px; }
+  .sidebar-head { padding: 14px 15px 8px; }
+  .sidebar-head .primary { min-height: 38px; }
+  .room-list { padding: 0 9px; }
+  .room-item { min-height: 68px; }
+  .room-browser-list { padding: 18px 15px 30px; }
+  .room-head { padding: 16px; }
+  .room-actions { gap: 7px; }
+  .room-actions .secondary, .room-actions .room-collapse-button { min-height: 36px; padding: 7px 10px; }
+  .room-summary { padding-inline: 12px; }
+  .poll-strip { padding: 9px 12px; }
+  .messages { padding: 14px; }
+  .message-form { padding: 10px; }
+  .modal { padding: 24px 20px; }
+  .auth-card { padding: 24px 20px; }
+}
+
+@media (max-width: 420px) {
+  .brand-mark { width: 30px; height: 30px; }
+  .brand-name { font-size: 16px; }
+  .top-user { max-width: 76px; }
+  .top-directory { padding-inline: 7px; }
+}

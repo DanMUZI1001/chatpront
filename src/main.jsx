@@ -6,6 +6,7 @@ import Dialogs from './Dialogs.jsx';
 import { post, request } from './api.js';
 import './style.css';
 import './theme.css';
+import './refinement.css';
 
 function App() {
   const [loading, setLoading] = useState(true);
