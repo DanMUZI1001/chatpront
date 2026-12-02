@@ -68,6 +68,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .brand-sub { color: #aa987b; font-family: 'DM Sans', sans-serif; font-size: 9px; letter-spacing: .24em; }
 .top-user { color: #d7c9ad; }
 .top-user:hover { color: var(--gold-light); }
+.top-actions { display: flex; align-items: center; gap: 18px; }
+.top-directory { padding: 8px 14px; border: 1px solid #8b7753; border-radius: 6px; color: var(--gold-light); background: #26312f; white-space: nowrap; }
+.top-directory:hover { border-color: var(--gold); background: #34403a; }
 .eyebrow { color: var(--gold); font-family: 'DM Sans', 'Gowun Dodum', sans-serif; letter-spacing: .18em; }
 
 .primary, .secondary { border-radius: 7px; transition: background .16s ease, border-color .16s ease, transform .16s ease; }
@@ -275,6 +278,15 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   box-shadow: 0 30px 90px #000b, inset 0 0 0 5px #c8aa6b09;
 }
 .modal p { color: #b9c7bd; }
+.directory-modal { width: min(580px, calc(100vw - 28px)); }
+.directory-count { margin: 16px 0 8px; color: var(--gold-light) !important; }
+.directory-list { max-height: min(52vh, 510px); overflow-y: auto; border-top: 1px solid #46514e; border-bottom: 1px solid #46514e; }
+.directory-person { display: flex; align-items: center; gap: 13px; padding: 12px 4px; border-bottom: 1px solid #394642; }
+.directory-person:last-child { border-bottom: 0; }
+.directory-person .avatar { flex: none; }
+.directory-person strong { display: block; color: var(--paper); }
+.directory-person span:not(.avatar) { color: #b9c7bd; font-size: 13px; }
+.directory-pages { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; color: #b9c7bd; }
 .modal .room-unlimited-option { display: flex; align-items: center; gap: 9px; margin-top: 4px; font-weight: 500; cursor: pointer; }
 .modal .room-unlimited-option input { width: 18px; height: 18px; margin: 0; accent-color: var(--gold); }
 .private-room-options { margin-top: 13px; padding: 14px 16px; border: 1px solid #665c49; border-radius: 7px; background: #172428; }
@@ -304,6 +316,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .toast { border: 1px solid #a88450; border-radius: 6px; color: #f5e6c7; background: #26332f; }
 
 @media (max-width: 700px) {
+  .top-actions { gap: 8px; }
+  .top-directory { padding: 7px 9px; font-size: 12px; }
+  .brand-sub { display: none; }
   .room-browser-heading { padding: 22px 18px 19px; }
   .room-browser-heading h2 { font-size: 24px; }
   .room-browser-list { padding: 18px 15px 30px; }
