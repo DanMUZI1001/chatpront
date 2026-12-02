@@ -3,21 +3,21 @@ import Avatar from './Avatar.jsx';
 
 const capacityText = (members, maxMembers) => maxMembers ? `${members}/${maxMembers}명` : `${members}명 · 제한 없음`;
 
-function LevelCard({ user }) {
+function LevelCard({ user, onOpen }) {
   const previous = 50 * (user.level - 1);
   const next = user.nextLevelMessages;
   const progress = Math.min(100, Math.round((user.messages - previous) / (next - previous) * 100));
-  return <div id="level-card"><div className="level-identity"><Avatar id={user.id} nickname={user.nickname} avatarUpdatedAt={user.avatarUpdatedAt} /><strong>Lv. {user.level} · {user.nickname}</strong></div><div style={{ marginTop: 5 }}>대화 {user.messages} / {next} · 변경권 {user.renameTokens}장</div><div className="progress"><span style={{ width: `${progress}%` }} /></div></div>;
+  return <button id="level-card" type="button" onClick={onOpen} aria-label="내 프로필과 차단 목록 보기"><div className="level-identity"><Avatar id={user.id} nickname={user.nickname} avatarUpdatedAt={user.avatarUpdatedAt} /><strong>Lv. {user.level} · {user.nickname}</strong></div><div style={{ marginTop: 5 }}>대화 {user.messages} / {next} · 변경권 {user.renameTokens}장</div><div className="progress"><span style={{ width: `${progress}%` }} /></div></button>;
 }
 
-function Sidebar({ rooms, roomId, user, onJoin, onNewRoom, onProfile, onAdmin, onLogout, collapsed, onToggleCollapse }) {
+function Sidebar({ rooms, roomId, user, onJoin, onNewRoom, onProfile, onAdmin, collapsed, onToggleCollapse }) {
   const ownedRooms = rooms.filter(room => room.ownerId === user.id);
   return <aside className={`sidebar ${collapsed ? 'sidebar-collapsed' : ''}`}>
     <div className="sidebar-head">{!collapsed && <div className="sidebar-copy"><div className="eyebrow">내가 만든 공간</div><h1>내 대화방 <span>{ownedRooms.length}</span></h1><button className="primary" onClick={onNewRoom}>＋ 방 만들기</button></div>}<button className="sidebar-collapse-toggle" type="button" aria-label={collapsed ? '내 대화방 펼치기' : '내 대화방 접기'} title={collapsed ? '내 대화방 펼치기' : '내 대화방 접기'} aria-expanded={!collapsed} onClick={onToggleCollapse}>{collapsed ? '›' : '‹'}</button></div>
     {!collapsed && <div className="room-list">
       {ownedRooms.length ? ownedRooms.map(room => <button key={room.id} className={`room-item ${roomId === room.id ? 'active' : ''}`} onClick={() => onJoin(room.id)}><strong>{room.isPrivate ? '🔒 ' : ''}{room.title}</strong><small>{capacityText(room.members, room.maxMembers)} · {room.description || '새로운 대화방'}</small></button>) : <p className="room-empty">내가 만든 방이 없습니다.</p>}
     </div>}
-    {!collapsed && <div className="sidebar-foot"><LevelCard user={user} /><button className="text-button" onClick={onProfile}>내 프로필 · 차단 목록</button>{user.role === 'admin' && <button className="text-button" onClick={onAdmin}>관리자 화면</button>}<button className="text-button" onClick={onLogout}>로그아웃</button></div>}
+    {!collapsed && <div className="sidebar-foot"><LevelCard user={user} onOpen={onProfile} />{user.role === 'admin' && <button className="text-button" onClick={onAdmin}>관리자 화면</button>}</div>}
   </aside>;
 }
 
