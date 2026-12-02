@@ -91,7 +91,8 @@ button:disabled { cursor: not-allowed; }
 .modal .row { min-height: 56px; gap: 12px; }
 .modal .row .secondary, .person-actions .secondary, .directory-pages .secondary { min-height: 36px; padding: 7px 11px; }
 .directory-person { min-height: 62px; }
-.directory-person strong, .message-meta strong { cursor: context-menu; }
+.directory-person--interactive, .message-meta strong { cursor: context-menu; }
+.directory-person--interactive:hover { background: #ffffff08; }
 .member-profile-modal { width: min(460px, calc(100vw - 28px)); }
 .member-profile h2 { margin: 8px 0 18px; overflow-wrap: anywhere; }
 .member-photo-button { display: flex; width: 100%; align-items: center; flex-direction: column; gap: 12px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--muted); background: var(--field); text-align: center; }
