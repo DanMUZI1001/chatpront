@@ -91,6 +91,19 @@ button:disabled { cursor: not-allowed; }
 .modal .row { min-height: 56px; gap: 12px; }
 .modal .row .secondary, .person-actions .secondary, .directory-pages .secondary { min-height: 36px; padding: 7px 11px; }
 .directory-person { min-height: 62px; }
+.directory-person strong, .message-meta strong { cursor: context-menu; }
+.member-profile-modal { width: min(460px, calc(100vw - 28px)); }
+.member-profile h2 { margin: 8px 0 18px; overflow-wrap: anywhere; }
+.member-photo-button { display: flex; width: 100%; align-items: center; flex-direction: column; gap: 12px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--muted); background: var(--field); text-align: center; }
+.member-photo-button:not(:disabled):hover { border-color: var(--gold); background: #19272a; }
+.member-photo-button:disabled { cursor: default; }
+.member-photo-button .avatar { width: 104px; height: 104px; font-size: 38px; transition: width .24s ease, height .24s ease; }
+.member-photo-button.expanded .avatar { width: min(320px, 70vw); height: min(320px, 70vw); font-size: 84px; }
+.member-photo-button > span:last-child { font-size: 12px; }
+.member-profile-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.member-profile-stats > div { padding: 13px 15px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-raised); }
+.member-profile-stats small { display: block; margin-bottom: 4px; color: var(--muted); }
+.member-profile-stats strong { color: var(--gold-light); font-size: 16px; }
 .poll-choice { border-radius: var(--radius); }
 .poll-detail-actions { gap: 8px; }
 .context-menu { border-radius: var(--radius); }

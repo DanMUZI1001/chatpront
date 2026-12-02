@@ -30,7 +30,7 @@ function Polls({ polls, onOpenPoll }) {
   </div>;
 }
 
-function Conversation({ rooms, roomId, roomState, user, onJoin, onLeave, onDeleteRoom, onNewPoll, onViewCode, onPeople, onMessage, onOpenPoll }) {
+function Conversation({ rooms, roomId, roomState, user, onJoin, onLeave, onDeleteRoom, onNewPoll, onViewCode, onPeople, onMessage, onOpenPoll, onContextMenu }) {
   const [draft, setDraft] = useState('');
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
   const messagesRef = useRef(null);
@@ -62,13 +62,13 @@ function Conversation({ rooms, roomId, roomState, user, onJoin, onLeave, onDelet
         <div className="room-summary"><div className="room-summary-info"><strong>{roomState?.room.title || '방을 여는 중...'}</strong>{roomState && <span>{capacityText(roomState.people.length, roomState.room.maxMembers)}</span>}{!!roomState?.polls?.length && <span>투표 {roomState.polls.length}</span>}</div><button className="room-collapse-button" type="button" aria-expanded="false" onClick={() => setHeaderCollapsed(false)}>⌄ <span>펼치기</span></button></div>
       </div></div>
     </div>
-    <div className="messages" ref={messagesRef}>{roomState?.messages?.length ? roomState.messages.map(message => <div key={message.id} className={`message ${message.userId === user.id ? 'mine' : ''}`}><Avatar id={message.userId} nickname={message.nickname} avatarUpdatedAt={message.avatarUpdatedAt} /><div className="message-main"><div className="message-meta"><strong>{message.nickname}</strong>{new Date(message.createdAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</div><div className="bubble">{message.body}</div></div></div>) : <p className="messages-empty">첫 메시지를 보내 보세요.</p>}</div>
+    <div className="messages" ref={messagesRef}>{roomState?.messages?.length ? roomState.messages.map(message => <div key={message.id} className={`message ${message.userId === user.id ? 'mine' : ''}`}><Avatar id={message.userId} nickname={message.nickname} avatarUpdatedAt={message.avatarUpdatedAt} /><div className="message-main"><div className="message-meta"><strong onContextMenu={event => onContextMenu(event, { id: message.userId, nickname: message.nickname })}>{message.nickname}</strong>{new Date(message.createdAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</div><div className="bubble">{message.body}</div></div></div>) : <p className="messages-empty">첫 메시지를 보내 보세요.</p>}</div>
     <form className="message-form" onSubmit={submit}><input maxLength="1000" autoComplete="off" placeholder="메시지를 입력하세요" aria-label="메시지" value={draft} onChange={e => setDraft(e.target.value)} /><button className="primary" disabled={!roomState}>보내기</button></form>
   </div></section>;
 }
 
 function PeoplePanel({ people, user, onContextMenu }) {
-  return <aside className="people-panel"><div className="people-title"><span className="eyebrow">함께 있는 사람들</span><h2>참여자 <span>{people.length}</span></h2></div><div className="people-list">{people.map(person => <button key={person.id} className="person" onContextMenu={event => onContextMenu(event, person)}><Avatar id={person.id} nickname={person.nickname} avatarUpdatedAt={person.avatarUpdatedAt} /><span>{person.nickname} <small>Lv.{person.level}</small>{person.id === user.id ? ' · 나' : ''}</span></button>)}</div><p className="people-hint">이름을 우클릭하면 신고·차단할 수 있습니다.</p></aside>;
+  return <aside className="people-panel"><div className="people-title"><span className="eyebrow">함께 있는 사람들</span><h2>참여자 <span>{people.length}</span></h2></div><div className="people-list">{people.map(person => <button key={person.id} className="person" onContextMenu={event => onContextMenu(event, person)}><Avatar id={person.id} nickname={person.nickname} avatarUpdatedAt={person.avatarUpdatedAt} /><span>{person.nickname} <small>Lv.{person.level}</small>{person.id === user.id ? ' · 나' : ''}</span></button>)}</div><p className="people-hint">이름을 우클릭하면 프로필·신고·차단 메뉴가 열립니다.</p></aside>;
 }
 
 export default function Chat(props) {
