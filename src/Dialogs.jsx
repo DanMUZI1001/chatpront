@@ -45,10 +45,11 @@ function PollVote({ poll, onVote, onCancelVote }) {
   </div>;
 }
 
-function Profile({ user, notify, onRename, onAvatarUpload, onAvatarDelete, onLogout }) {
+function Profile({ user, notify, onRename, onAvatarUpload, onAvatarDelete, onLogout, onClose }) {
   const [blocks, setBlocks] = useState([]);
+  const [blocksLoading, setBlocksLoading] = useState(true);
   const [photoBusy, setPhotoBusy] = useState(false);
-  useEffect(() => { request('/blocks').then(data => setBlocks(data.blocks)).catch(error => notify(error.message)); }, []);
+  useEffect(() => { request('/blocks').then(data => setBlocks(data.blocks)).catch(error => notify(error.message)).finally(() => setBlocksLoading(false)); }, []);
 
   async function uploadPhoto(event) {
     const file = event.target.files?.[0];
@@ -79,7 +80,17 @@ function Profile({ user, notify, onRename, onAvatarUpload, onAvatarDelete, onLog
     catch (error) { notify(error.message); }
   }
 
-  return <><h2>내 프로필</h2><p>Lv. {user.level} · 대화 {user.messages}회 · 닉네임 변경권 {user.renameTokens}장</p><div className="avatar-editor"><Avatar id={user.id} nickname={user.nickname} avatarUpdatedAt={user.avatarUpdatedAt} className="avatar-large" /><div><strong>프로필 사진</strong><p>같은 방의 사람들에게 표시됩니다. 얼굴 사진 대신 그림도 사용할 수 있어요.</p><label className="avatar-file-label">{photoBusy ? '사진 처리 중...' : '사진 선택'}<input type="file" accept="image/png,image/jpeg,image/webp" disabled={photoBusy} onChange={uploadPhoto} /></label>{!!user.avatarUpdatedAt && <button type="button" className="text-button" disabled={photoBusy} onClick={onAvatarDelete}>사진 삭제</button>}</div></div><form onSubmit={async event => { event.preventDefault(); await onRename.rename(new FormData(event.currentTarget).get('nickname')); }}><label>새 닉네임<input name="nickname" minLength="2" maxLength="20" placeholder="새 닉네임" disabled={!user.renameTokens} required /></label><button className="primary" disabled={!user.renameTokens}>변경권 사용하기</button></form><h3>차단 목록</h3><div>{blocks.length ? blocks.map(block => <div className="row" key={block.id}><span>{block.nickname}</span><button className="secondary" onClick={() => unblock(block.id)}>차단 해제</button></div>) : <p>차단한 사람이 없습니다.</p>}</div><section className="profile-session"><h3>계정</h3><p>이 기기의 로그인 상태를 종료합니다.</p><button type="button" className="secondary" onClick={onLogout}>로그아웃</button></section></>;
+  return <>
+    <section className="profile-main-panel">
+      <button className="modal-close" aria-label="닫기" onClick={onClose}>×</button>
+      <h2>내 프로필</h2>
+      <p>Lv. {user.level} · 대화 {user.messages}회 · 닉네임 변경권 {user.renameTokens}장</p>
+      <div className="avatar-editor"><Avatar id={user.id} nickname={user.nickname} avatarUpdatedAt={user.avatarUpdatedAt} className="avatar-large" /><div><strong>프로필 사진</strong><p>같은 방의 사람들에게 표시됩니다. 얼굴 사진 대신 그림도 사용할 수 있어요.</p><label className="avatar-file-label">{photoBusy ? '사진 처리 중...' : '사진 선택'}<input type="file" accept="image/png,image/jpeg,image/webp" disabled={photoBusy} onChange={uploadPhoto} /></label>{!!user.avatarUpdatedAt && <button type="button" className="text-button" disabled={photoBusy} onClick={onAvatarDelete}>사진 삭제</button>}</div></div>
+      <form onSubmit={async event => { event.preventDefault(); await onRename.rename(new FormData(event.currentTarget).get('nickname')); }}><label>새 닉네임<input name="nickname" minLength="2" maxLength="20" placeholder="새 닉네임" disabled={!user.renameTokens} required /></label><button className="primary" disabled={!user.renameTokens}>변경권 사용하기</button></form>
+      <section className="profile-session"><h3>계정</h3><p>이 기기의 로그인 상태를 종료합니다.</p><button type="button" className="secondary" onClick={onLogout}>로그아웃</button></section>
+    </section>
+    <aside className="profile-block-panel"><h2>차단 목록</h2><p>차단한 사람을 확인하고 해제할 수 있습니다.</p><div className="profile-block-list">{blocksLoading ? <p>목록을 불러오는 중...</p> : blocks.length ? blocks.map(block => <div className="profile-block-row" key={block.id}><strong>{block.nickname}</strong><button className="secondary" onClick={() => unblock(block.id)}>차단 해제</button></div>) : <p>차단한 사람이 없습니다.</p>}</div></aside>
+  </>;
 }
 
 function Admin({ notify, onAdmin }) {
@@ -152,7 +163,7 @@ function Content({ type, ...props }) {
   if (type === 'private-code') return <PrivateCode room={props.createdPrivateCode} notify={props.notify} onResetCode={props.onResetCode} />;
   if (type === 'poll') return <PollForm onCreate={props.onPoll} />;
   if (type === 'vote') return <PollVote poll={props.poll} onVote={props.onVote} onCancelVote={props.onCancelVote} />;
-  if (type === 'profile') return <Profile user={props.user} notify={props.notify} onRename={props.profileActions} onAvatarUpload={props.onAvatarUpload} onAvatarDelete={props.onAvatarDelete} onLogout={props.onLogout} />;
+  if (type === 'profile') return <Profile user={props.user} notify={props.notify} onRename={props.profileActions} onAvatarUpload={props.onAvatarUpload} onAvatarDelete={props.onAvatarDelete} onLogout={props.onLogout} onClose={props.onClose} />;
   if (type === 'admin') return <Admin notify={props.notify} onAdmin={props.onAdminAction} />;
   if (type === 'people') return <People people={props.people} user={props.user} onReport={props.onReport} onBlock={props.onBlock} />;
   if (type === 'directory') return <Directory user={props.user} notify={props.notify} onContextMenu={props.onDirectoryContextMenu} />;
@@ -163,5 +174,5 @@ function Content({ type, ...props }) {
 
 export default function Dialogs({ type, onClose, ...props }) {
   if (!type) return null;
-  return <div className="modal-backdrop" onMouseDown={event => event.target === event.currentTarget && onClose()}><div className={`modal ${type === 'vote' ? 'poll-modal' : type === 'directory' ? 'directory-modal' : type === 'member-profile' ? 'member-profile-modal' : ''}`} role="dialog" aria-modal="true"><button className="modal-close" aria-label="닫기" onClick={onClose}>×</button><Content key={type === 'vote' ? props.poll?.id : type} type={type} {...props} /></div></div>;
+  return <div className="modal-backdrop" onMouseDown={event => event.target === event.currentTarget && onClose()}><div className={`modal ${type === 'vote' ? 'poll-modal' : type === 'directory' ? 'directory-modal' : type === 'member-profile' ? 'member-profile-modal' : type === 'profile' ? 'profile-modal' : ''}`} role="dialog" aria-modal="true">{type !== 'profile' && <button className="modal-close" aria-label="닫기" onClick={onClose}>×</button>}<Content key={type === 'vote' ? props.poll?.id : type} type={type} onClose={onClose} {...props} /></div></div>;
 }

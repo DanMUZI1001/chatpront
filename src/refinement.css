@@ -110,6 +110,16 @@ button:disabled { cursor: not-allowed; }
 .profile-session h3 { margin: 0 0 5px; color: var(--paper); font-size: 16px; }
 .profile-session p { margin: 0 0 14px; font-size: 12px; }
 .profile-session .secondary { width: 100%; }
+.modal.profile-modal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, 260px); align-items: start; gap: 14px; width: min(850px, 100%); padding: 0; overflow: visible; border: 0; background: transparent; box-shadow: none; }
+.profile-main-panel, .profile-block-panel { position: relative; min-width: 0; max-height: 90vh; overflow: auto; padding: 28px; border: 1px solid #a48759; border-radius: 10px; background: linear-gradient(150deg, #233035, #172126); box-shadow: 0 30px 90px #0009; }
+.profile-block-panel { min-height: 220px; padding: 23px 20px; }
+.profile-block-panel h2 { margin: 0 0 9px; font-size: 20px; }
+.profile-block-panel > p { margin: 0 0 16px; font-size: 12px; }
+.profile-block-list { border-top: 1px solid var(--line); }
+.profile-block-list > p { margin: 16px 0 0; font-size: 13px; }
+.profile-block-row { display: flex; flex-direction: column; align-items: stretch; gap: 9px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+.profile-block-row strong { overflow-wrap: anywhere; font-size: 13px; }
+.profile-block-row .secondary { min-height: 36px; }
 .poll-choice { border-radius: var(--radius); }
 .poll-detail-actions { gap: 8px; }
 .context-menu { border-radius: var(--radius); }
@@ -136,6 +146,12 @@ button:disabled { cursor: not-allowed; }
   .message-form { padding: 10px; }
   .modal { padding: 24px 20px; }
   .auth-card { padding: 24px 20px; }
+}
+
+@media (max-width: 760px) {
+  .modal.profile-modal { grid-template-columns: minmax(0, 1fr); max-height: 90vh; overflow: auto; gap: 10px; }
+  .profile-main-panel, .profile-block-panel { max-height: none; overflow: visible; }
+  .profile-block-panel { min-height: 0; }
 }
 
 @media (max-width: 420px) {
