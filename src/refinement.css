@@ -92,6 +92,7 @@ button:disabled { cursor: not-allowed; }
 .modal .row { min-height: 56px; gap: 12px; }
 .modal .row .secondary, .person-actions .secondary, .directory-pages .secondary { min-height: 36px; padding: 7px 11px; }
 .directory-person { min-height: 62px; }
+.directory-person--banned { color: var(--muted); }
 .directory-person--interactive, .message-meta strong { cursor: context-menu; }
 .directory-person--interactive:hover { background: #ffffff08; }
 .member-profile-modal { width: min(460px, calc(100vw - 28px)); }
