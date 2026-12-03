@@ -21,8 +21,10 @@ button:disabled { cursor: not-allowed; }
 .topbar { padding-inline: 28px; }
 .top-actions { gap: 10px; }
 .top-directory { padding: 8px 14px; }
-.top-user { max-width: 180px; overflow: hidden; padding: 8px 10px; border: 1px solid transparent; border-radius: var(--radius); background: transparent; text-overflow: ellipsis; white-space: nowrap; }
-.top-user:hover { border-color: var(--line); background: #ffffff0a; }
+.top-user { max-width: 180px; overflow: hidden; padding: 8px 12px; border: 1px solid #8b7753; border-radius: var(--radius); background: #26312f; color: var(--gold-light); font-weight: 700; box-shadow: inset 0 1px #ffffff16; text-overflow: ellipsis; white-space: nowrap; transition: border-color .16s ease, background .16s ease, transform .16s ease; }
+.top-user:hover, .top-user:focus-visible { border-color: var(--gold); background: #34403a; }
+.top-user:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+.top-user:active { transform: translateY(1px); }
 .brand-sub { margin-left: 3px; }
 
 .auth-card, .modal { border-radius: 10px; }
@@ -107,10 +109,6 @@ button:disabled { cursor: not-allowed; }
 .member-profile-stats > div { padding: 13px 15px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-raised); }
 .member-profile-stats small { display: block; margin-bottom: 4px; color: var(--muted); }
 .member-profile-stats strong { color: var(--gold-light); font-size: 16px; }
-.profile-session { margin-top: 24px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: #172429; }
-.profile-session h3 { margin: 0 0 5px; color: var(--paper); font-size: 16px; }
-.profile-session p { margin: 0 0 14px; font-size: 12px; }
-.profile-session .secondary { width: 100%; }
 .profile-level-display { margin: 18px 0; }
 .profile-level-display label { display: block; margin: 0 0 8px; color: var(--paper); font-size: 13px; font-weight: 700; }
 .profile-level-display select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #665c49; border-radius: var(--radius); color: var(--paper); background: #111b20; font: inherit; }

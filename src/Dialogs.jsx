@@ -68,7 +68,7 @@ function PollVote({ poll, user, onVote, onCancelVote, onClosePoll, onDeletePoll 
   </div>;
 }
 
-function Profile({ user, notify, onRename, onLevelDisplay, onAvatarUpload, onAvatarDelete, onLogout, onClose }) {
+function Profile({ user, notify, onRename, onLevelDisplay, onAvatarUpload, onAvatarDelete, onClose }) {
   const [blocks, setBlocks] = useState([]);
   const [blocksLoading, setBlocksLoading] = useState(true);
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -112,7 +112,6 @@ function Profile({ user, notify, onRename, onLevelDisplay, onAvatarUpload, onAva
       <div className="avatar-editor"><Avatar id={user.id} nickname={user.nickname} avatarUpdatedAt={user.avatarUpdatedAt} className="avatar-large" /><div><strong>프로필 사진</strong><p>같은 방의 사람들에게 표시됩니다. 얼굴 사진 대신 그림도 사용할 수 있어요.</p><label className="avatar-file-label">{photoBusy ? '사진 처리 중...' : '사진 선택'}<input type="file" accept="image/png,image/jpeg,image/webp" disabled={photoBusy} onChange={uploadPhoto} /></label>{!!user.avatarUpdatedAt && <button type="button" className="text-button" disabled={photoBusy} onClick={onAvatarDelete}>사진 삭제</button>}</div></div>
       <div className="profile-level-display"><label htmlFor="level-display">다른 사람에게 보이는 레벨</label><select id="level-display" value={user.levelDisplay == null ? 'actual' : String(user.levelDisplay)} disabled={levelBusy} onChange={async event => { setLevelBusy(true); try { await onLevelDisplay(event.target.value === 'actual' ? null : Number(event.target.value)); } finally { setLevelBusy(false); } }}><option value="actual">실제 레벨 공개 (자동)</option><option value="0">비공개</option>{Array.from({ length: user.level }, (_, index) => <option value={index + 1} key={index + 1}>Lv. {index + 1}로 표시</option>)}</select><p>자동 공개 외의 설정에서는 대화 횟수도 다른 사람에게 숨겨집니다.</p></div>
       <form onSubmit={async event => { event.preventDefault(); await onRename.rename(new FormData(event.currentTarget).get('nickname')); }}><label>새 닉네임<input name="nickname" minLength="2" maxLength="20" placeholder="새 닉네임" disabled={user.banned || !user.renameTokens} required /></label><button className="primary" disabled={user.banned || !user.renameTokens}>변경권 사용하기</button>{user.banned && <p>영구 금지된 계정은 닉네임을 변경할 수 없습니다.</p>}</form>
-      <section className="profile-session"><h3>계정</h3><p>이 기기의 로그인 상태를 종료합니다.</p><button type="button" className="secondary" onClick={onLogout}>로그아웃</button></section>
     </section>
     <aside className="profile-block-panel"><h2>차단 목록</h2><p>차단한 사람을 확인하고 해제할 수 있습니다.</p><div className="profile-block-list">{blocksLoading ? <p>목록을 불러오는 중...</p> : blocks.length ? blocks.map(block => <div className="profile-block-row" key={block.id}><strong>{block.nickname}</strong><button className="secondary" onClick={() => unblock(block.id)}>차단 해제</button></div>) : <p>차단한 사람이 없습니다.</p>}</div></aside>
   </>;
@@ -195,7 +194,7 @@ function Content({ type, ...props }) {
   if (type === 'private-code') return <PrivateCode room={props.createdPrivateCode} notify={props.notify} onResetCode={props.onResetCode} />;
   if (type === 'poll') return <PollForm onCreate={props.onPoll} />;
   if (type === 'vote') return <PollVote poll={props.poll} user={props.user} onVote={props.onVote} onCancelVote={props.onCancelVote} onClosePoll={props.onClosePoll} onDeletePoll={props.onDeletePoll} />;
-  if (type === 'profile') return <Profile user={props.user} notify={props.notify} onRename={props.profileActions} onLevelDisplay={props.onLevelDisplay} onAvatarUpload={props.onAvatarUpload} onAvatarDelete={props.onAvatarDelete} onLogout={props.onLogout} onClose={props.onClose} />;
+  if (type === 'profile') return <Profile user={props.user} notify={props.notify} onRename={props.profileActions} onLevelDisplay={props.onLevelDisplay} onAvatarUpload={props.onAvatarUpload} onAvatarDelete={props.onAvatarDelete} onClose={props.onClose} />;
   if (type === 'admin') return <Admin notify={props.notify} onAdmin={props.onAdminAction} />;
   if (type === 'people') return <People people={props.people} user={props.user} onReport={props.onReport} onBlock={props.onBlock} />;
   if (type === 'directory') return <Directory user={props.user} notify={props.notify} onContextMenu={props.onDirectoryContextMenu} />;
