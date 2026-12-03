@@ -21,7 +21,7 @@ function Sidebar({ rooms, roomId, user, onJoin, onLeave, onNewRoom, onProfile, o
     {!collapsed && <button className="sidebar-browse" type="button" onClick={onLeave}><span>다른 방 둘러보기 ({rooms.length - ownedRooms.length})</span><span aria-hidden="true">→</span></button>}
     </div>
     {!collapsed && <div className="sidebar-foot"><LevelCard user={user} onOpen={onProfile} />{user.role === 'admin' && <button className="text-button" onClick={onAdmin}>관리자 화면</button>}</div>}
-    <div className="mobile-room-bar">{ownedRooms.map(room => <button key={room.id} className={`mobile-room-chip ${roomId === room.id ? 'active' : ''}`} onClick={() => onJoin(room.id)}>{room.isPrivate && <span className="material-symbols-outlined" aria-hidden="true">lock</span>}{room.title}</button>)}<button className="mobile-room-chip create" onClick={onNewRoom}>＋ 방 만들기</button></div>
+    <div className="mobile-room-bar">{ownedRooms.map(room => <button key={room.id} className={`mobile-room-chip ${roomId === room.id ? 'active' : ''}`} onClick={() => onJoin(room.id)}>{Boolean(room.isPrivate) && <span className="material-symbols-outlined" aria-hidden="true">lock</span>}{room.title}</button>)}<button className="mobile-room-chip create" onClick={onNewRoom}>＋ 방 만들기</button></div>
   </aside>;
 }
 
