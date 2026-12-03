@@ -7,6 +7,7 @@ import { post, request } from './api.js';
 import './style.css';
 import './theme.css';
 import './refinement.css';
+import './red-seal.css';
 
 function App() {
   const [loading, setLoading] = useState(true);
