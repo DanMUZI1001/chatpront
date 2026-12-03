@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import Auth from './Auth.jsx';
+import Avatar from './Avatar.jsx';
 import Chat from './Chat.jsx';
 import Dialogs from './Dialogs.jsx';
 import { post, request } from './api.js';
@@ -9,6 +10,7 @@ import './theme.css';
 import './refinement.css';
 import './red-seal.css';
 import './dossier-layout.css';
+import './stitch-fidelity.css';
 
 function App() {
   const [loading, setLoading] = useState(true);
@@ -304,7 +306,7 @@ function App() {
   }
 
   return <div className={`shell ${user ? 'chat-shell' : ''}`} onClick={() => context && setContext(null)}>
-    <header className="topbar"><div className="brand"><span className="brand-mark" aria-hidden="true">SR</span><span className="brand-name">Secret Room</span><span className="brand-sub">PRIVATE CHAT</span></div>{user && <div className="top-actions"><button className="top-directory" onClick={() => setModal('directory')}>사람들</button><button className="top-rooms" onClick={() => leave()}>대화방</button><button className="top-user" aria-label="계정 메뉴" onClick={() => setModal('account')}>{user.nickname} · Lv. {user.level}</button></div>}</header>
+    <header className="topbar"><div className="top-left"><div className="brand"><span className="brand-mark material-symbols-outlined" aria-hidden="true">verified</span><span className="brand-name">Secret Room</span></div>{user && <nav className="top-nav" aria-label="주 메뉴"><button className="top-directory" onClick={() => setModal('directory')}>사람들</button><button className="top-rooms" onClick={() => leave()}>대화방</button></nav>}</div>{user && <><div className="top-mobile-room"><button type="button" aria-label="대화방 목록으로" onClick={() => leave()}><span className="material-symbols-outlined" aria-hidden="true">arrow_back_ios_new</span></button><span>{roomId ? 'ACTIVE CHAT ROOM' : 'CHAT ROOMS'}</span></div><button className="top-user" aria-label="계정 메뉴" onClick={() => setModal('account')}><span className="top-level">Lv.{user.level}</span><span className="top-nickname">{user.nickname}</span><Avatar id={user.id} nickname={user.nickname} avatarUpdatedAt={user.avatarUpdatedAt} /></button></>}</header>
     {loading ? <main className="empty-room loading-screen">Secret Room을 여는 중...</main> : user ? <Chat rooms={rooms} roomId={roomId} roomState={roomState} user={user} onJoin={join} onNewRoom={() => setModal('room')} onProfile={() => setModal('profile')} onAdmin={() => setModal('admin')} onLogout={logout} onLeave={() => leave()} onDeleteRoom={deleteRoom} onNewPoll={() => setModal('poll')} onViewCode={viewRoomCode} onPeople={() => setModal('people')} onMessage={submitMessage} onOpenPoll={id => { setSelectedPollId(id); setModal('vote'); }} onContextMenu={showContext} /> : <Auth onAuthenticated={setUser} notify={notify} />}
     {user && <Dialogs type={modal} onClose={() => { setModal(null); setSelectedProfileId(null); setPrivateJoinRoom(null); setCreatedPrivateCode(null); }} setModal={setModal} user={user} profileId={selectedProfileId} people={roomState?.people || []} poll={roomState?.polls.find(poll => poll.id === selectedPollId)} privateJoinRoom={privateJoinRoom} createdPrivateCode={createdPrivateCode} onJoinPrivate={joinPrivate} onResetCode={resetRoomCode} onVote={vote} onCancelVote={cancelVote} onClosePoll={closePoll} onDeletePoll={deletePoll} onDeleteAccount={deleteOwnAccount} notify={notify} onRoom={createRoom} onPoll={createPoll} onAvatarUpload={uploadAvatar} onAvatarDelete={deleteAvatar} onLevelDisplay={updateLevelDisplay} profileActions={{ rename, unblock: id => post('/unblock', { targetId: id }) }} onAdminAction={adminAction} onReport={report} onBlock={block} onDirectoryContextMenu={(event, person) => showContext(event, person, 'directory')} onLogout={logout} />}
     {context && <div className="context-menu" style={{ left: context.x, top: context.y }} onClick={event => event.stopPropagation()}><button onClick={() => { setSelectedProfileId(context.person.id); setModal('member-profile'); setContext(null); }}>프로필 보기</button><button onClick={() => report(context.person.id, context.source === 'directory' ? null : roomId)}>신고하기</button><button onClick={() => block(context.person.id)}>차단하기</button></div>}
