@@ -179,8 +179,14 @@ function MemberProfile({ id }) {
   return <div className="member-profile"><span className="eyebrow">공개 프로필</span><h2>{profile.nickname}</h2><button type="button" className={`member-photo-button ${expanded ? 'expanded' : ''}`} disabled={!profile.avatarUpdatedAt} aria-label={expanded ? '프로필 사진 작게 보기' : '프로필 사진 크게 보기'} onClick={() => setExpanded(value => !value)}><Avatar id={profile.id} nickname={profile.nickname} avatarUpdatedAt={profile.avatarUpdatedAt} /><span>{profile.avatarUpdatedAt ? expanded ? '사진 작게 보기' : '사진 클릭해서 크게 보기' : '등록한 프로필 사진이 없습니다.'}</span></button>{!expanded && <div className="member-profile-stats"><div><small>레벨</small><strong>{profile.level == null ? '비공개' : `Lv. ${profile.level}`}</strong></div><div><small>대화</small><strong>{profile.messages == null ? '비공개' : `${profile.messages}회`}</strong></div></div>}</div>;
 }
 
-function Account({ user, onProfile, onAdmin, onLogout }) {
-  return <><h2>내 계정</h2><div className="account-identity"><Avatar id={user.id} nickname={user.nickname} avatarUpdatedAt={user.avatarUpdatedAt} /><p>{user.nickname} · Lv. {user.level}</p></div><button className="secondary full" onClick={onProfile}>프로필과 차단 목록</button>{user.role === 'admin' && <button className="secondary full" onClick={onAdmin}>관리자 화면</button>}<button className="secondary full" onClick={onLogout}>로그아웃</button></>;
+function Account({ user, onProfile, onAdmin, onLogout, onOpenDelete }) {
+  return <><h2>내 계정</h2><div className="account-identity"><Avatar id={user.id} nickname={user.nickname} avatarUpdatedAt={user.avatarUpdatedAt} /><p>{user.nickname} · Lv. {user.level}</p></div><button className="secondary full" onClick={onProfile}>프로필과 차단 목록</button>{user.role === 'admin' && <button className="secondary full" onClick={onAdmin}>관리자 화면</button>}<button className="secondary full" onClick={onLogout}>로그아웃</button>{user.role !== 'admin' && <button className="secondary danger full" onClick={onOpenDelete}>계정 삭제</button>}</>;
+}
+
+function DeleteAccount({ onDeleteAccount }) {
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  return <><h2>계정 삭제</h2><p>계정과 작성한 메시지, 만든 방과 그 안의 채팅·투표가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.</p><form onSubmit={async event => { event.preventDefault(); setBusy(true); try { await onDeleteAccount(password); } finally { setBusy(false); } }}><label>현재 비밀번호<input type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} required /></label><button className="secondary danger full" disabled={busy}>{busy ? '삭제 중...' : '계정 영구 삭제'}</button></form></>;
 }
 
 function Content({ type, ...props }) {
@@ -194,7 +200,8 @@ function Content({ type, ...props }) {
   if (type === 'people') return <People people={props.people} user={props.user} onReport={props.onReport} onBlock={props.onBlock} />;
   if (type === 'directory') return <Directory user={props.user} notify={props.notify} onContextMenu={props.onDirectoryContextMenu} />;
   if (type === 'member-profile') return <MemberProfile id={props.profileId} />;
-  if (type === 'account') return <Account user={props.user} onProfile={() => props.setModal('profile')} onAdmin={() => props.setModal('admin')} onLogout={props.onLogout} />;
+  if (type === 'account') return <Account user={props.user} onProfile={() => props.setModal('profile')} onAdmin={() => props.setModal('admin')} onLogout={props.onLogout} onOpenDelete={() => props.setModal('delete-account')} />;
+  if (type === 'delete-account') return <DeleteAccount onDeleteAccount={props.onDeleteAccount} />;
   return null;
 }
 
